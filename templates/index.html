@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATHEER XAI | أَثِير</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cosmic-black: #05070D;
+            --electric-blue: #38BDF8;
+            --royal-gold: #D4AF37;
+        }
+        body {
+            background-color: var(--cosmic-black);
+            color: #F8FAFC;
+            font-family: 'Cairo', 'Space Grotesk', sans-serif;
+        }
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--electric-blue);
+            letter-spacing: 2px;
+        }
+        .gold-text { color: var(--royal-gold); }
+        .glass-panel {
+            background: rgba(11, 16, 30, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+        .gold-border { border: 1px solid rgba(212, 175, 55, 0.35); }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+    <aside id="sidebar" class="w-72 glass-panel border-l border-slate-800 flex flex-col justify-between p-4 hidden md:flex">
+        <div>
+            <div class="text-center py-4 border-b border-slate-800/80">
+                <h1 class="brand-title text-2xl font-bold">ATHEER XAI</h1>
+                <p class="text-xl font-bold mt-1">أَثِير</p>
+                <p class="gold-text text-[10px] tracking-widest mt-1 uppercase">The Intelligence of a New Universe</p>
+            </div>
+            <button onclick="newChat()" class="w-full mt-4 py-2.5 px-4 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center gap-2 transition font-semibold">
+                <span>+</span> <span data-ar="محادثة جديدة" data-en="New Chat">محادثة جديدة</span>
+            </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/90 gold-border text-xs space-y-1">
+            <p class="gold-text font-bold" data-ar="المؤسس والمطور" data-en="Founder & Developer">المؤسس والمطور</p>
+            <p class="text-white font-semibold" data-ar="المهندس داود حسن المشيخي" data-en="Eng. Dawood Hassan Al-Mashikhi">المهندس داود حسن المشيخي</p>
+            <p class="text-slate-400 text-[11px]" data-ar="الجمهورية اليمنية - الحديدة - بيت الفقيه - التمامية" data-en="Yemen - Al Hudaydah - Beit Al-Faqih - Al-Tamamiya">الجمهورية اليمنية - الحديدة - بيت الفقيه - التمامية</p>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full relative">
+        <header class="h-16 glass-panel border-b border-slate-800/80 px-4 md:px-8 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="md:hidden text-sky-400 p-2">☰</button>
+                <span class="brand-title font-bold text-lg">ATHEER XAI</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 gold-text border border-amber-500/30">v1.0</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleLanguage()" id="langBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-sky-400 border border-slate-700">English</button>
+                <button onclick="alert('سيتم تفعيل الدخول عبر حساب Google وقاعدة البيانات في الخطوة القادمة!')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-bold">
+                    <span data-ar="دخول" data-en="Sign In">دخول</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="chatContainer" class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6">
+            <div class="max-w-2xl mx-auto text-center my-8 p-6 rounded-2xl glass-panel gold-border shadow-2xl">
+                <h2 class="brand-title text-3xl md:text-4xl font-bold">ATHEER XAI</h2>
+                <p class="text-2xl font-bold mt-1">أَثِير</p>
+                <p class="gold-text text-xs tracking-widest mt-1 mb-4">THE INTELLIGENCE OF A NEW UNIVERSE</p>
+                <p id="welcomeText" class="text-slate-200 text-base md:text-lg leading-relaxed">
+                    مرحباً! تم برمجتي وتطويري من قبل <span class="gold-text font-bold">المهندس داود حسن المشيخي</span>. كيف يمكنني مساعدتك اليوم؟
+                </p>
+            </div>
+        </div>
+
+        <div id="imagePreviewBox" class="hidden px-6 py-2 bg-slate-900/90 border-t border-slate-800 flex items-center gap-3">
+            <img id="imagePreview" class="h-12 w-12 object-cover rounded-lg border border-sky-500">
+            <span class="text-xs text-sky-400">صورة جاهزة للتحليل</span>
+            <button onclick="clearImage()" class="text-red-400 text-xs mr-auto">✕</button>
+        </div>
+
+        <div class="p-4 md:px-8 pb-6 bg-[#05070D]">
+            <div class="max-w-4xl mx-auto glass-panel rounded-2xl p-2 flex items-center gap-2 border border-sky-500/30">
+                <label class="p-2.5 rounded-xl hover:bg-slate-800 text-sky-400 cursor-pointer" title="تحليل صورة">
+                    📷
+                    <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="previewImage(event)">
+                </label>
+                <button onclick="triggerImageGen()" class="p-2.5 rounded-xl hover:bg-slate-800 gold-text" title="توليد صورة">🎨</button>
+                <input type="text" id="userInput" onkeypress="if(event.key==='Enter') sendMessage()" placeholder="اكتب رسالتك أو اطلب توليد صورة..." class="flex-1 bg-transparent text-white placeholder-slate-400 px-3 py-2 focus:outline-none text-sm md:text-base">
+                <button onclick="startVoiceInput()" id="micBtn" class="p-2.5 rounded-xl hover:bg-slate-800 text-sky-400" title="استماع صوتي">🎙️</button>
+                <button onclick="sendMessage()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold">➤</button>
+            </div>
+            <p class="text-center text-[11px] text-slate-500 mt-2">
+                Founded & Developed by <span class="gold-text">Dawood Hassan Al-Mashikhi</span> | ATHEER XAI
+            </p>
+        </div>
+    </main>
+
+    <script>
+        let currentLang = 'ar';
+        let selectedFile = null;
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('hidden'); }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'English' : 'العربية';
+            document.querySelectorAll('[data-ar]').forEach(el => el.innerText = el.getAttribute(`data-${currentLang}`));
+            document.getElementById('welcomeText').innerHTML = currentLang === 'ar'
+                ? 'مرحباً! تم برمجتي وتطويري من قبل <span class="gold-text font-bold">المهندس داود حسن المشيخي</span>. كيف يمكنني مساعدتك اليوم؟'
+                : 'Hello! I was programmed and developed by <span class="gold-text font-bold">Engineer Dawood Hassan Al-Mashikhi</span>. How can I assist you today?';
+            document.getElementById('userInput').placeholder = currentLang === 'ar'
+                ? 'اكتب رسالتك أو اطلب توليد صورة...'
+                : 'Type your message or ask to generate an image...';
+        }
+
+        function previewImage(e) {
+            selectedFile = e.target.files[0];
+            if (selectedFile) {
+                document.getElementById('imagePreview').src = URL.createObjectURL(selectedFile);
+                document.getElementById('imagePreviewBox').classList.remove('hidden');
+            }
+        }
+
+        function clearImage() {
+            selectedFile = null;
+            document.getElementById('imageInput').value = '';
+            document.getElementById('imagePreviewBox').classList.add('hidden');
+        }
+
+        function appendMessage(sender, text, isImage = false) {
+            const c = document.getElementById('chatContainer');
+            const d = document.createElement('div');
+            d.className = `max-w-3xl mx-auto p-4 rounded-2xl ${sender === 'user' ? 'bg-sky-500/15 border border-sky-500/30 text-white' : 'glass-panel gold-border text-slate-100'}`;
+            if (isImage) {
+                d.innerHTML = `<img src="${text}" class="rounded-xl max-h-96 mx-auto">`;
+            } else {
+                const speak = sender === 'ai' ? `<button onclick="speakText(this)" data-text="${text.replace(/"/g, '&quot;')}" class="mt-2 text-xs text-sky-400">🔊 استماع</button>` : '';
+                d.innerHTML = `<div class="whitespace-pre-wrap leading-relaxed">${text}</div>${speak}`;
+            }
+            c.appendChild(d);
+            c.scrollTop = c.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const msg = input.value.trim();
+            if (!msg && !selectedFile) return;
+            appendMessage('user', msg || '📷 [صورة للتحليل]');
+            input.value = '';
+            const fd = new FormData();
+            fd.append('message', msg);
+            if (selectedFile) fd.append('image', selectedFile);
+            clearImage();
+            const res = await fetch('/api/chat', { method: 'POST', body: fd });
+            const data = await res.json();
+            appendMessage('ai', data.reply || data.error);
+        }
+
+        async function triggerImageGen() {
+            const input = document.getElementById('userInput');
+            const prompt = input.value.trim();
+            if (!prompt) { alert('اكتب وصف الصورة أولاً ثم اضغط 🎨'); return; }
+            appendMessage('user', `🎨 توليد صورة: ${prompt}`);
+            input.value = '';
+            const fd = new FormData();
+            fd.append('prompt', prompt);
+            const res = await fetch('/api/generate-image', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.image) appendMessage('ai', data.image, true);
+            else appendMessage('ai', data.error);
+        }
+
+        function startVoiceInput() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { alert('المتصفح لا يدعم الإدخال الصوتي'); return; }
+            const rec = new SR();
+            rec.lang = currentLang === 'ar' ? 'ar-SA' : 'en-US';
+            rec.onresult = (e) => { document.getElementById('userInput').value = e.results[0][0].transcript; };
+            rec.start();
+        }
+
+        function speakText(btn) {
+            const u = new SpeechSynthesisUtterance(btn.getAttribute('data-text'));
+            u.lang = currentLang === 'ar' ? 'ar-SA' : 'en-US';
+            window.speechSynthesis.speak(u);
+        }
+
+        function newChat() { document.getElementById('chatContainer').innerHTML = ''; }
+    </script>
+</body>
+</html>
