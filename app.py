@@ -76,9 +76,8 @@ async def generate_image(prompt: str = Form(...)):
     if not HF_API_KEY:
         return JSONResponse({"error": "يرجى إضافة مفتاح HF_API_KEY المجاني لتفعيل توليد الصور."}, status_code=400)
 
-    API_URL = "https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell"
+            API_URL = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
     headers = {"Authorization": f"Bearer {HF_API_KEY}"}
-
     try:
         res = requests.post(API_URL, headers=headers, json={"inputs": prompt}, timeout=60)
         if res.status_code == 200:
