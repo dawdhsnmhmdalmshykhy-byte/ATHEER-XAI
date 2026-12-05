@@ -104,6 +104,92 @@ async def generate_image(prompt: str = Form(...)):
         return JSONResponse({"error": str(e)}, status_code=500)
 
 
+
+import sqlite3
+from fastapi import Request, HTTPException
+
+DB_PATH = "atheer_xai.db"
+
+def init_db():
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            uid TEXT PRIMARY KEY,
+            email TEXT,
+            name TEXT,
+            photo TEXT,
+            last_login TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_uid TEXT,
+            role TEXT,
+            content TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+init_db()
+
+@app.post("/api/auth/google")
+async def auth_google(request: Request):
+    payload = await request.json()
+    uid = payload.get("uid")
+    if not uid:
+        raise HTTPException(status_code=400, detail="uid is required")
+    email = payload.get("email")
+    name = payload.get("name")
+    photo = payload.get("photo")
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO users (uid, email, name, photo)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(uid) DO UPDATE SET
+            email = excluded.email,
+            name = excluded.name,
+            photo = excluded.photo,
+            last_login = CURRENT_TIMESTAMP
+    """, (uid, email, name, photo))
+    conn.commit()
+    conn.close()
+    return {"status": "success", "uid": uid, "email": email, "name": name, "photo": photo}
+
+@app.post("/api/history/save")
+async def save_history(request: Request):
+    payload = await request.json()
+    uid = payload.get("uid")
+    role = payload.get("role")
+    content_msg = payload.get("content")
+    if not uid or not content_msg:
+        raise HTTPException(status_code=400, detail="uid and content are required")
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO messages (user_uid, role, content) VALUES (?, ?, ?)",
+        (uid, role or "user", content_msg)
+    )
+    conn.commit()
+    conn.close()
+    return {"status": "saved"}
+
+@app.get("/api/history/{uid}")
+async def get_history(uid: str):
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT role, content, created_at FROM messages WHERE user_uid = ? ORDER BY id ASC",
+        (uid,)
+    )
+    rows = [{"role": r[0], "content": r[1], "created_at": r[2]} for r in cur.fetchall()]
+    conn.close()
+    return {"uid": uid, "messages": rows}
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8080))

@@ -194,5 +194,71 @@
 
         function newChat() { document.getElementById('chatContainer').innerHTML = ''; }
     </script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDThDHGnafiUDzJbZKSGQ1swJyBjU3nUJ8",
+    authDomain: "atheer-xai.firebaseapp.com",
+    projectId: "atheer-xai",
+    storageBucket: "atheer-xai.firebasestorage.app",
+    messagingSenderId: "1083526699736",
+    appId: "1:1083526699736:web:e3f84d535c5fd6d492d5ad",
+    measurementId: "G-X58RYCQ87N"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  const loginBtn = document.getElementById("googleLoginBtn");
+  const savedUser = JSON.parse(localStorage.getItem("atheer_user") || "null");
+
+  if (loginBtn && savedUser && savedUser.name) {
+    loginBtn.textContent = savedUser.name.split(" ")[0];
+    loginBtn.title = "اضغط لتسجيل الخروج (" + savedUser.email + ")";
+  }
+
+  if (loginBtn) {
+    loginBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const currentUser = JSON.parse(localStorage.getItem("atheer_user") || "null");
+      if (currentUser) {
+        if (confirm("هل تريد تسجيل الخروج من حساب " + currentUser.email + "؟")) {
+          await signOut(auth);
+          localStorage.removeItem("atheer_user");
+          window.location.reload();
+        }
+        return;
+      }
+      try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        const res = await fetch("/api/auth/google", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            uid: user.uid,
+            email: user.email,
+            name: user.displayName,
+            photo: user.photoURL
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          localStorage.setItem("atheer_user", JSON.stringify(data));
+          window.location.reload();
+        } else {
+          alert("تعذر حفظ بيانات الدخول في الخادم");
+        }
+      } catch (err) {
+        alert("تعذر تسجيل الدخول عبر Google: " + err.message);
+      }
+    });
+  }
+</script>
+
 </body>
 </html>
