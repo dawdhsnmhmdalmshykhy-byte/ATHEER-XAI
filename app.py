@@ -85,9 +85,8 @@ async def generate_image(prompt: str = Form(...)):
             return {"image": f"data:image/jpeg;base64,{img_base64}"}
         else:
             return JSONResponse({"error": "النموذج قيد التحميل حالياً، حاول مرة أخرى بعد ثوانٍ."}, status_code=503)
-    except Exception as e:
+        except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)
-
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8080))
