@@ -194,3 +194,268 @@ if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8080))
     uvicorn.run(app, host="0.0.0.0", port=port)
+
+
+# === ATHEER XAI V2 MEMORY & PROJECTS ROUTES ===
+from typing import Optional as _Optional
+from fastapi import HTTPException as _HTTPException, Query as _Query
+from pydantic import BaseModel as _BaseModel
+from v2_memory_projects import (
+    init_v2_tables as _init_v2_tables,
+    ensure_user as _ensure_user,
+    add_user_memory as _add_user_memory,
+    list_user_memories as _list_user_memories,
+    update_user_memory as _update_user_memory,
+    delete_user_memory as _delete_user_memory,
+    create_project as _create_project,
+    list_projects as _list_projects,
+    get_project as _get_project,
+    update_project as _update_project,
+    delete_project as _delete_project,
+    add_project_memory as _add_project_memory,
+    add_task as _add_task,
+    update_task_status as _update_task_status,
+    build_scoped_context as _build_scoped_context,
+)
+
+_init_v2_tables()
+
+
+class _V2MemoryIn(_BaseModel):
+    user_id: str
+    content: str
+    category: str = "preference"
+
+
+class _V2MemoryUpdateIn(_BaseModel):
+    user_id: str
+    content: str
+
+
+class _V2ProjectIn(_BaseModel):
+    user_id: str
+    name: str
+    description: str = ""
+    main_goal: str = ""
+
+
+class _V2ProjectUpdateIn(_BaseModel):
+    user_id: str
+    name: _Optional[str] = None
+    description: _Optional[str] = None
+    main_goal: _Optional[str] = None
+    status: _Optional[str] = None
+
+
+class _V2ProjectDeleteIn(_BaseModel):
+    user_id: str
+    confirmed: bool = False
+
+
+class _V2ProjectMemIn(_BaseModel):
+    user_id: str
+    content: str
+    memory_type: str = "decision"
+
+
+class _V2TaskIn(_BaseModel):
+    user_id: str
+    title: str
+
+
+class _V2TaskStatusIn(_BaseModel):
+    user_id: str
+    status: str
+
+
+@app.get("/api/v2/memory")
+def v2_get_memory(user_id: str = _Query(...)):
+    _ensure_user(user_id)
+    return {"user_id": user_id, "memories": _list_user_memories(user_id)}
+
+
+@app.post("/api/v2/memory")
+def v2_post_memory(payload: _V2MemoryIn):
+    _ensure_user(payload.user_id)
+    res = _add_user_memory(payload.user_id, payload.content, payload.category)
+    if not res.get("saved"):
+        raise _HTTPException(status_code=400, detail="blocked_or_empty_memory")
+    return res
+
+
+@app.patch("/api/v2/memory/{memory_id}")
+def v2_patch_memory(memory_id: int, payload: _V2MemoryUpdateIn):
+    if not _update_user_memory(payload.user_id, memory_id, payload.content):
+        raise _HTTPException(status_code=404, detail="memory_not_found")
+    return {"updated": True, "id": memory_id}
+
+
+@app.delete("/api/v2/memory/{memory_id}")
+def v2_del_memory(memory_id: int, user_id: str = _Query(...)):
+    if not _delete_user_memory(user_id, memory_id):
+        raise _HTTPException(status_code=404, detail="memory_not_found")
+    return {"deleted": True, "id": memory_id}
+
+
+@app.get("/api/v2/projects")
+def v2_get_projects(user_id: str = _Query(...), include_archived: bool = False):
+    _ensure_user(user_id)
+    return {"projects": _list_projects(user_id, include_archived=include_archived)}
+
+
+@app.post("/api/v2/projects")
+def v2_post_project(payload: _V2ProjectIn):
+    _ensure_user(payload.user_id)
+    if not payload.name.strip():
+        raise _HTTPException(status_code=400, detail="project_name_required")
+    return _create_project(payload.user_id, payload.name, payload.description, payload.main_goal)
+
+
+@app.get("/api/v2/projects/{project_id}")
+def v2_get_project_detail(project_id: str, user_id: str = _Query(...)):
+    proj = _get_project(user_id, project_id)
+    if not proj:
+        raise _HTTPException(status_code=404, detail="project_not_found")
+    return {"project": proj, "scoped_context": _build_scoped_context(user_id, project_id)}
+
+
+@app.patch("/api/v2/projects/{project_id}")
+def v2_patch_project(project_id: str, payload: _V2ProjectUpdateIn):
+    upd = _update_project(
+        payload.user_id, project_id, payload.name, payload.description, payload.main_goal, payload.status
+    )
+    if not upd:
+        raise _HTTPException(status_code=404, detail="project_not_found")
+    return upd
+
+
+@app.post("/api/v2/projects/{project_id}/delete")
+def v2_post_delete_project(project_id: str, payload: _V2ProjectDeleteIn):
+    if not payload.confirmed:
+        raise _HTTPException(status_code=400, detail="confirmation_required")
+    if not _delete_project(payload.user_id, project_id, confirmed=True):
+        raise _HTTPException(status_code=404, detail="project_not_found")
+    return {"deleted": True, "project_id": project_id}
+
+
+@app.post("/api/v2/projects/{project_id}/memory")
+def v2_post_project_memory(project_id: str, payload: _V2ProjectMemIn):
+    if not _add_project_memory(payload.user_id, project_id, payload.content, payload.memory_type):
+        raise _HTTPException(status_code=400, detail="failed_to_add_project_memory")
+    return {"saved": True, "project_id": project_id}
+
+
+@app.post("/api/v2/projects/{project_id}/tasks")
+def v2_post_task(project_id: str, payload: _V2TaskIn):
+    t = _add_task(payload.user_id, project_id, payload.title)
+    if not t:
+        raise _HTTPException(status_code=404, detail="project_not_found")
+    return t
+
+
+@app.patch("/api/v2/projects/{project_id}/tasks/{task_id}")
+def v2_patch_task(project_id: str, task_id: str, payload: _V2TaskStatusIn):
+    pct = _update_task_status(payload.user_id, project_id, task_id, payload.status)
+    if pct is None:
+        raise _HTTPException(status_code=404, detail="task_not_found")
+    return {"task_id": task_id, "status": payload.status, "progress_pct": pct}
+
+
+# === ATHEER XAI V2 CHAT CONTEXT & CONVERSATION LOG ===
+import uuid as _uuid
+from datetime import datetime as _dt, timezone as _tz
+from typing import Any as _Any, Dict as _Dict
+from v2_memory_projects import get_connection as _v2_conn
+
+
+class _V2ChatContextIn(_BaseModel):
+    user_id: str
+    project_id: _Optional[str] = None
+    message: str = ""
+    reply: str = ""
+    conversation_id: _Optional[str] = None
+
+
+def v2_log_turn(user_id: str, message: str, reply: str, project_id: _Optional[str] = None, conversation_id: _Optional[str] = None) -> str:
+    _ensure_user(user_id)
+    now = _dt.now(_tz.utc).isoformat()
+    conv_id = conversation_id or f"conv_{_uuid.uuid4().hex[:10]}"
+    title = (message.strip()[:45] or "محادثة جديدة")
+    with _v2_conn() as conn:
+        row = conn.execute("SELECT id FROM Conversations WHERE id = ? AND user_id = ?", (conv_id, user_id)).fetchone()
+        if not row:
+            conn.execute(
+                """
+                INSERT INTO Conversations (id, user_id, project_id, title, summary, created_at, updated_at)
+                VALUES (?, ?, ?, ?, '', ?, ?)
+                """,
+                (conv_id, user_id, project_id, title, now, now),
+            )
+        else:
+            conn.execute("UPDATE Conversations SET updated_at = ? WHERE id = ? AND user_id = ?", (now, conv_id, user_id))
+        if message.strip():
+            conn.execute(
+                """
+                INSERT INTO Messages (conversation_id, user_id, project_id, role, content, created_at)
+                VALUES (?, ?, ?, 'user', ?, ?)
+                """,
+                (conv_id, user_id, project_id, message.strip(), now),
+            )
+        if reply.strip():
+            conn.execute(
+                """
+                INSERT INTO Messages (conversation_id, user_id, project_id, role, content, created_at)
+                VALUES (?, ?, ?, 'assistant', ?, ?)
+                """,
+                (conv_id, user_id, project_id, reply.strip(), now),
+            )
+        conn.commit()
+    return conv_id
+
+
+@app.post("/api/v2/context")
+def v2_post_context(payload: _V2ChatContextIn) -> _Dict[str, _Any]:
+    _ensure_user(payload.user_id)
+    scoped = _build_scoped_context(payload.user_id, payload.project_id)
+    conv_id = None
+    if payload.message.strip() or payload.reply.strip():
+        conv_id = v2_log_turn(
+            user_id=payload.user_id,
+            message=payload.message,
+            reply=payload.reply,
+            project_id=payload.project_id,
+            conversation_id=payload.conversation_id,
+        )
+    return {
+        "user_id": payload.user_id,
+        "project_id": payload.project_id,
+        "conversation_id": conv_id,
+        "scoped_context": scoped,
+    }
+
+
+# === ATHEER XAI V2 INTENT PREVIEW & EXPLAINABILITY ROUTES ===
+from typing import List as _List
+from v2_workflow_xai import build_intent_preview as _build_intent_preview
+
+
+class _V2IntentPreviewIn(_BaseModel):
+    user_id: str
+    goal_text: str
+    project_id: _Optional[str] = None
+    files: _Optional[_List[str]] = None
+    requires_approval: bool = True
+
+
+@app.post("/api/v2/intent/preview")
+def v2_post_intent_preview(payload: _V2IntentPreviewIn):
+    if not payload.goal_text.strip():
+        raise _HTTPException(status_code=400, detail="goal_text_required")
+    _ensure_user(payload.user_id)
+    return _build_intent_preview(
+        user_id=payload.user_id,
+        goal_text=payload.goal_text,
+        project_id=payload.project_id,
+        files=payload.files,
+        requires_approval=payload.requires_approval,
+    )
