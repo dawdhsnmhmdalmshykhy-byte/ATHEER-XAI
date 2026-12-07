@@ -76,32 +76,72 @@ async def chat_endpoint(
 
 @app.post("/api/generate-image")
 async def generate_image(prompt: str = Form(...)):
-    if not HF_API_KEY:
-        return JSONResponse(
-            {"error": "يرجى إضافة مفتاح HF_API_KEY لتفعيل توليد الصور."},
-            status_code=400,
-        )
+    clean_prompt = (prompt or "").strip()
+    if not clean_prompt:
+        return JSONResponse({"error": "يرجى إدخال وصف واضح للصورة."}, status_code=400)
 
-    API_URL = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
-    headers = {"Authorization": f"Bearer {HF_API_KEY}"}
+    hf_key = os.getenv("HF_API_KEY") or globals().get("HF_API_KEY")
+    last_err = ""
 
-    try:
-        res = requests.post(
-            API_URL,
-            headers=headers,
-            json={"inputs": prompt},
-            timeout=60,
-        )
-        if res.status_code == 200:
-            img_base64 = base64.b64encode(res.content).decode("utf-8")
-            return {"image": f"data:image/jpeg;base64,{img_base64}"}
-        else:
-            return JSONResponse(
-                {"error": "النموذج قيد التحميل حالياً أو تعذر التوليد، حاول مرة أخرى بعد ثوانٍ."},
-                status_code=res.status_code,
+    if hf_key:
+        try:
+            api_url = "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell"
+            headers = {"Authorization": f"Bearer {hf_key}"}
+            res = requests.post(
+                api_url,
+                headers=headers,
+                json={"inputs": clean_prompt},
+                timeout=60,
             )
-    except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=500)
+            if res.status_code == 200 and res.content:
+                mime = res.headers.get("content-type", "image/jpeg").split(";")[0].strip() or "image/jpeg"
+                img_b64 = base64.b64encode(res.content).decode("utf-8")
+                return {"image": f"data:{mime};base64,{img_b64}"}
+            last_err = f"HF status {res.status_code}: {res.text[:160]}"
+        except Exception as e:
+            last_err = f"HF error: {str(e)}"
+    else:
+        last_err = "HF_API_KEY غير مضبوط"
+
+    genai_client = globals().get("client")
+    if genai_client is not None:
+        for img_model in ("imagen-3.0-generate-002", "gemini-2.0-flash-exp-image-generation"):
+            try:
+                if img_model.startswith("imagen-"):
+                    img_res = genai_client.models.generate_images(
+                        model=img_model,
+                        prompt=clean_prompt,
+                        config=types.GenerateImagesConfig(number_of_images=1, output_mime_type="image/jpeg"),
+                    )
+                    generated = getattr(img_res, "generated_images", None) or []
+                    if generated:
+                        img_obj = getattr(generated[0], "image", None)
+                        img_bytes = getattr(img_obj, "image_bytes", None)
+                        if img_bytes:
+                            img_b64 = base64.b64encode(img_bytes).decode("utf-8")
+                            return {"image": f"data:image/jpeg;base64,{img_b64}"}
+                else:
+                    gem_res = genai_client.models.generate_content(
+                        model=img_model,
+                        contents=[clean_prompt],
+                        config=types.GenerateContentConfig(response_modalities=["IMAGE", "TEXT"]),
+                    )
+                    for cand in getattr(gem_res, "candidates", None) or []:
+                        content = getattr(cand, "content", None)
+                        for part in getattr(content, "parts", None) or []:
+                            inline = getattr(part, "inline_data", None)
+                            if inline and getattr(inline, "data", None):
+                                mime = getattr(inline, "mime_type", None) or "image/jpeg"
+                                raw = inline.data
+                                b64 = raw if isinstance(raw, str) else base64.b64encode(raw).decode("utf-8")
+                                return {"image": f"data:{mime};base64,{b64}"}
+            except Exception as e:
+                last_err = f"{last_err} | {img_model}: {str(e)}"
+
+    return JSONResponse(
+        {"error": f"تعذر توليد الصورة حالياً. التفاصيل: {last_err}"},
+        status_code=503,
+    )
 
 
 
