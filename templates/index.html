@@ -1858,8 +1858,8 @@ function v2StepUndo() {
 </script>
 
 
-<!-- ATHEER XAI V2 SINGLE CLEAN UI PATCH -->
-<style id="atheerSingleCleanStyle">
+<!-- ATHEER XAI V2 STABLE NON-FLICKER UI -->
+<style id="atheerStableFinalStyle">
   html, body {
     max-width: 100vw !important;
     overflow-x: hidden !important;
@@ -1867,8 +1867,9 @@ function v2StepUndo() {
 </style>
 <script>
 (function() {
-  function applyCleanPatch() {
+  function applyStableLayoutOnce() {
     document.querySelectorAll("button, [role='button'], span").forEach(el => {
+      if (el.dataset.atheerImgDone === "1") return;
       const txt = (el.textContent || "").trim();
       const title = (el.getAttribute("title") || "").toLowerCase();
       const aria = (el.getAttribute("aria-label") || "").toLowerCase();
@@ -1876,11 +1877,13 @@ function v2StepUndo() {
         el.textContent = "توليد الصور";
         el.setAttribute("title", "توليد الصور");
         el.setAttribute("aria-label", "توليد الصور");
-        el.style.padding = "5px 8px";
+        el.style.padding = "4px 7px";
         el.style.fontSize = "11px";
+        el.style.lineHeight = "1.2";
         el.style.borderRadius = "8px";
         el.style.whiteSpace = "nowrap";
         el.style.flexShrink = "0";
+        el.dataset.atheerImgDone = "1";
       }
     });
 
@@ -1890,7 +1893,7 @@ function v2StepUndo() {
       return t === "➤" || t === "➢" || aria.includes("send");
     });
 
-    if (sendBtn) {
+    if (sendBtn && sendBtn.dataset.atheerSendDone !== "1") {
       sendBtn.style.flexShrink = "0";
       sendBtn.style.display = "inline-flex";
       sendBtn.style.alignItems = "center";
@@ -1900,7 +1903,7 @@ function v2StepUndo() {
         parent.style.display = "flex";
         parent.style.alignItems = "center";
         parent.style.flexWrap = "nowrap";
-        parent.style.gap = "6px";
+        parent.style.gap = "5px";
         parent.style.maxWidth = "100%";
         const inp = parent.querySelector("input, textarea");
         if (inp) {
@@ -1908,122 +1911,27 @@ function v2StepUndo() {
           inp.style.minWidth = "0";
         }
       }
-    }
-  }
-
-  applyCleanPatch();
-  setInterval(applyCleanPatch, 800);
-  document.addEventListener("DOMContentLoaded", applyCleanPatch);
-})();
-</script>
-
-
-<!-- ATHEER XAI V2 POLISH HEADER AND COMPOSER -->
-<style id="atheerPolishHeaderComposer">
-  header, nav, .topbar, .navbar {
-    max-width: 100vw !important;
-    overflow: visible !important;
-  }
-</style>
-<script>
-(function() {
-  function polishUI() {
-    const allBtns = Array.from(document.querySelectorAll("button"));
-    const sendBtn = allBtns.find(b => {
-      const t = (b.textContent || "").trim();
-      const aria = (b.getAttribute("aria-label") || "").toLowerCase();
-      return t === "➤" || t === "➢" || aria.includes("send");
-    });
-
-    const imgBtn = allBtns.find(b => (b.textContent || "").trim() === "توليد الصور");
-    if (imgBtn) {
-      imgBtn.style.padding = "4px 6px";
-      imgBtn.style.fontSize = "10.5px";
-      imgBtn.style.lineHeight = "1.15";
-      imgBtn.style.borderRadius = "8px";
-      imgBtn.style.whiteSpace = "nowrap";
-      imgBtn.style.flexShrink = "0";
+      sendBtn.dataset.atheerSendDone = "1";
     }
 
-    if (sendBtn) {
-      sendBtn.style.width = "34px";
-      sendBtn.style.height = "34px";
-      sendBtn.style.minWidth = "34px";
-      sendBtn.style.padding = "0";
-      sendBtn.style.marginInlineStart = "0";
-      sendBtn.style.flexShrink = "0";
-      sendBtn.style.display = "inline-flex";
-      sendBtn.style.alignItems = "center";
-      sendBtn.style.justifyContent = "center";
-      sendBtn.style.borderRadius = "9px";
-
-      const row = sendBtn.parentElement;
-      if (row) {
-        row.style.display = "flex";
-        row.style.alignItems = "center";
-        row.style.flexWrap = "nowrap";
-        row.style.gap = "4px";
-        row.style.width = "100%";
-        row.style.maxWidth = "100%";
-        row.style.boxSizing = "border-box";
-        row.style.overflow = "hidden";
-
-        const inp = row.querySelector("input, textarea");
-        if (inp) {
-          inp.style.flex = "1 1 auto";
-          inp.style.minWidth = "0";
-          inp.style.fontSize = "12.5px";
-          inp.style.paddingInline = "6px";
-        }
+    Array.from(document.querySelectorAll("button, span, a, div")).forEach(el => {
+      const txt = (el.textContent || "").trim();
+      if (el.children.length === 0 && (txt === "داود" || txt === "Dawood")) {
+        el.style.maxWidth = "100%";
+        el.style.whiteSpace = "nowrap";
+        el.style.flexShrink = "0";
+        el.style.visibility = "visible";
+        el.style.opacity = "1";
       }
-    }
-  }
-
-  polishUI();
-  setInterval(polishUI, 700);
-  document.addEventListener("DOMContentLoaded", polishUI);
-})();
-</script>
-
-
-<!-- ATHEER XAI V2 SHOW NAME BADGE CLEANLY -->
-<script>
-(function() {
-  function showNameBadgeCleanly() {
-    const headerBars = Array.from(document.querySelectorAll("header, nav, div")).filter(el => {
-      const t = (el.textContent || "");
-      return t.includes("English") && t.includes("ATHEER");
-    });
-
-    headerBars.forEach(bar => {
-      bar.style.display = "flex";
-      bar.style.alignItems = "center";
-      bar.style.flexWrap = "wrap";
-      bar.style.gap = "4px";
-      bar.style.maxWidth = "100%";
-      bar.style.boxSizing = "border-box";
-      bar.style.overflow = "visible";
-
-      Array.from(bar.children).forEach(child => {
-        const txt = (child.textContent || "").trim();
-        if (txt.includes("داود") || txt.includes("Dawood")) {
-          child.style.display = "inline-flex";
-          child.style.alignItems = "center";
-          child.style.visibility = "visible";
-          child.style.opacity = "1";
-          child.style.flexShrink = "0";
-          child.style.maxWidth = "100%";
-          child.style.whiteSpace = "nowrap";
-          child.style.fontSize = "11px";
-          child.style.padding = "4px 7px";
-        }
-      });
     });
   }
 
-  showNameBadgeCleanly();
-  setInterval(showNameBadgeCleanly, 700);
-  document.addEventListener("DOMContentLoaded", showNameBadgeCleanly);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyStableLayoutOnce, { once: true });
+  } else {
+    applyStableLayoutOnce();
+  }
+  window.addEventListener("resize", applyStableLayoutOnce);
 })();
 </script>
 
