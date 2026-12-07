@@ -1702,95 +1702,81 @@ function v2StepUndo() {
 </script>
 
 
-<!-- ATHEER XAI V2 CAPTURE TAB SWITCHER -->
+<!-- ATHEER XAI V2 SAFE TAB SWITCHER -->
 <script>
 (function() {
-  function getOrCreateViews() {
-    let agentsView = document.getElementById("atheerCaptureAgentsView");
-    let intentView = document.getElementById("atheerCaptureIntentView");
+  let safeSelectedAgent = "review";
 
-    if (!agentsView) {
-      agentsView = document.createElement("div");
-      agentsView.id = "atheerCaptureAgentsView";
-      agentsView.style.cssText = "display:none;margin-top:12px;padding:12px;border-radius:10px;background:#090d1a;border:1px solid rgba(56,189,248,0.45);color:#f8fafc;direction:rtl;position:relative;z-index:20;";
-      agentsView.innerHTML = `
+  function ensureSafePanels() {
+    let agentsBox = document.getElementById("atheerSafeAgentsBox");
+    let intentBox = document.getElementById("atheerSafeIntentBox");
+
+    if (!agentsBox) {
+      agentsBox = document.createElement("div");
+      agentsBox.id = "atheerSafeAgentsBox";
+      agentsBox.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:#090d1a;border:1px solid rgba(56,189,248,0.45);color:#f8fafc;direction:rtl;";
+      agentsBox.innerHTML = `
         <div style="font-weight:bold;color:#38bdf8;margin-bottom:8px;">الوكلاء الذكاء الاصطناعي (5)</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <button type="button" data-cap-ag="review" style="padding:6px 10px;border-radius:7px;border:1px solid #38bdf8;background:#0284c7;color:#fff;cursor:pointer;font-size:12px;">Review</button>
-          <button type="button" data-cap-ag="coding" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Coding</button>
-          <button type="button" data-cap-ag="business" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Business</button>
-          <button type="button" data-cap-ag="research" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Research</button>
-          <button type="button" data-cap-ag="study" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Study</button>
+          <button type="button" data-safe-ag="review" style="padding:6px 10px;border-radius:7px;border:1px solid #38bdf8;background:#0284c7;color:#fff;cursor:pointer;font-size:12px;">Review</button>
+          <button type="button" data-safe-ag="coding" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Coding</button>
+          <button type="button" data-safe-ag="business" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Business</button>
+          <button type="button" data-safe-ag="research" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Research</button>
+          <button type="button" data-safe-ag="study" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Study</button>
         </div>
-        <textarea id="capAgPrompt" rows="3" placeholder="اكتب النص أو الكود أو المطلوب للوكيل..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;"></textarea>
-        <button id="capAgRunBtn" type="button" style="width:100%;padding:8px;border-radius:8px;border:none;background:#facc15;color:#090d1a;font-weight:bold;cursor:pointer;margin-bottom:8px;">تشغيل الوكيل</button>
-        <pre id="capAgOut" style="white-space:pre-wrap;word-break:break-word;background:#020617;padding:8px;border-radius:8px;color:#e2e8f0;font-size:12px;margin:0;min-height:42px;"></pre>
+        <textarea id="safeAgPrompt" rows="3" placeholder="اكتب النص أو الكود أو المطلوب للوكيل..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;"></textarea>
+        <button id="safeAgRun" type="button" style="width:100%;padding:8px;border-radius:8px;border:none;background:#facc15;color:#090d1a;font-weight:bold;cursor:pointer;margin-bottom:8px;">تشغيل الوكيل</button>
+        <pre id="safeAgOut" style="white-space:pre-wrap;word-break:break-word;background:#020617;padding:8px;border-radius:8px;color:#e2e8f0;font-size:12px;margin:0;min-height:40px;"></pre>
       `;
     }
 
-    if (!intentView) {
-      intentView = document.createElement("div");
-      intentView.id = "atheerCaptureIntentView";
-      intentView.style.cssText = "display:none;margin-top:12px;padding:12px;border-radius:10px;background:#090d1a;border:1px solid rgba(250,204,21,0.45);color:#f8fafc;direction:rtl;position:relative;z-index:20;";
-      intentView.innerHTML = `
+    if (!intentBox) {
+      intentBox = document.createElement("div");
+      intentBox.id = "atheerSafeIntentBox";
+      intentBox.style.cssText = "display:none;margin-top:10px;padding:10px;border-radius:10px;background:#090d1a;border:1px solid rgba(250,204,21,0.45);color:#f8fafc;direction:rtl;";
+      intentBox.innerHTML = `
         <div style="font-weight:bold;color:#facc15;margin-bottom:8px;">متتبع النوايا والمهام والشفافية</div>
-        <input id="capWfGoal" type="text" placeholder="اكتب الهدف أو المهمة متعددة الخطوات..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;" />
-        <button id="capWfPreviewBtn" type="button" style="width:100%;padding:8px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;margin-bottom:8px;">معاينة النية</button>
-        <div id="capWfOut" style="font-size:12px;color:#e2e8f0;white-space:pre-wrap;"></div>
+        <input id="safeWfGoal" type="text" placeholder="اكتب الهدف أو المهمة متعددة الخطوات..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;" />
+        <button id="safeWfPreview" type="button" style="width:100%;padding:8px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;margin-bottom:8px;">معاينة النية</button>
+        <div id="safeWfOut" style="font-size:12px;color:#e2e8f0;white-space:pre-wrap;"></div>
       `;
     }
 
-    return { agentsView, intentView };
+    return { agentsBox, intentBox };
   }
 
-  function attachViewsToModal(clickedBtn) {
-    const { agentsView, intentView } = getOrCreateViews();
-    const host = clickedBtn.closest("div[style*='fixed'], div[class*='modal'], div[class*='drawer'], div[class*='panel'], div[class*='card']") || clickedBtn.parentElement?.parentElement || document.body;
-    if (agentsView.parentElement !== host) host.appendChild(agentsView);
-    if (intentView.parentElement !== host) host.appendChild(intentView);
-    return { host, agentsView, intentView };
+  function attachInsideTabBar(tabEl) {
+    const { agentsBox, intentBox } = ensureSafePanels();
+    const anchor = tabEl.closest("div[class*='modal'], div[class*='drawer'], div[class*='panel'], div[class*='card']") || tabEl.parentElement;
+    if (anchor) {
+      if (agentsBox.parentElement !== anchor) anchor.appendChild(agentsBox);
+      if (intentBox.parentElement !== anchor) anchor.appendChild(intentBox);
+    }
+    return { agentsBox, intentBox };
   }
-
-  function setMemoryContentVisible(host, visible) {
-    if (!host) return;
-    Array.from(host.children).forEach(child => {
-      if (child.id === "atheerCaptureAgentsView" || child.id === "atheerCaptureIntentView") return;
-      const hasTabBtn = child.querySelector && (child.querySelector("button") !== null);
-      const text = (child.textContent || "");
-      const isHeaderBar = text.includes("مشاريعي والذاكرة") && (text.includes("الوكلاء") || text.includes("متتبع النوايا"));
-      if (isHeaderBar && hasTabBtn) {
-        child.style.display = "";
-      } else {
-        child.style.display = visible ? "" : "none";
-      }
-    });
-  }
-
-  let capSelectedAgent = "review";
 
   document.addEventListener("click", async function(e) {
-    const target = e.target;
-    if (!target) return;
+    const t = e.target;
+    if (!t) return;
 
-    const agPick = target.closest("[data-cap-ag]");
-    if (agPick) {
+    const agBtn = t.closest("[data-safe-ag]");
+    if (agBtn) {
       e.preventDefault();
       e.stopPropagation();
-      capSelectedAgent = agPick.getAttribute("data-cap-ag") || "review";
-      document.querySelectorAll("[data-cap-ag]").forEach(b => {
-        const active = b === agPick;
+      safeSelectedAgent = agBtn.getAttribute("data-safe-ag") || "review";
+      document.querySelectorAll("[data-safe-ag]").forEach(b => {
+        const active = b === agBtn;
         b.style.background = active ? "#0284c7" : "#1e293b";
         b.style.borderColor = active ? "#38bdf8" : "#475569";
       });
       return;
     }
 
-    if (target.id === "capAgRunBtn") {
+    if (t.id === "safeAgRun") {
       e.preventDefault();
       e.stopPropagation();
-      const promptEl = document.getElementById("capAgPrompt");
-      const outEl = document.getElementById("capAgOut");
-      const prompt = promptEl ? promptEl.value.trim() : "";
+      const prompt = ((document.getElementById("safeAgPrompt") || {}).value || "").trim();
+      const outEl = document.getElementById("safeAgOut");
       if (!prompt) return;
       if (outEl) outEl.textContent = "جاري التنفيذ...";
       try {
@@ -1799,7 +1785,7 @@ function v2StepUndo() {
           headers: {"Content-Type": "application/json"},
           body: JSON.stringify({
             user_id: (window.ATHEER_V2 && window.ATHEER_V2.getUserId && window.ATHEER_V2.getUserId()) || "guest_user",
-            agent_name: capSelectedAgent,
+            agent_name: safeSelectedAgent,
             prompt,
             project_id: (window.ATHEER_V2 && window.ATHEER_V2.activeProjectId) || null
           })
@@ -1812,12 +1798,11 @@ function v2StepUndo() {
       return;
     }
 
-    if (target.id === "capWfPreviewBtn") {
+    if (t.id === "safeWfPreview") {
       e.preventDefault();
       e.stopPropagation();
-      const goalEl = document.getElementById("capWfGoal");
-      const outEl = document.getElementById("capWfOut");
-      const goal = goalEl ? goalEl.value.trim() : "";
+      const goal = ((document.getElementById("safeWfGoal") || {}).value || "").trim();
+      const outEl = document.getElementById("safeWfOut");
       if (!goal) return;
       if (outEl) outEl.textContent = "جاري تحليل النية...";
       try {
@@ -1847,50 +1832,26 @@ function v2StepUndo() {
       return;
     }
 
-    const btn = target.closest("button, [role='tab'], div, span");
-    if (!btn) return;
-    const rawText = (btn.textContent || "").replace(/\s+/g, " ").trim();
-    if (rawText.length > 55) return;
+    const tabCandidate = t.closest("button, [role='tab'], div, span");
+    if (!tabCandidate) return;
+    const txt = (tabCandidate.textContent || "").replace(/\s+/g, " ").trim();
+    if (!txt || txt.length > 50) return;
 
-    const isAgentsTab = /الوكلاء\s*الذكاء|الوكلاء\s*\(5\)|^ai agents/i.test(rawText);
-    const isIntentTab = /متتبع\s*النوايا\s*والمهام|^intent\s*&?\s*task/i.test(rawText);
-    const isMemoryTab = /مشاريعي\s*والذاكرة|^my projects/i.test(rawText);
+    const hitAgents = txt.includes("الوكلاء") || /^ai agents/i.test(txt);
+    const hitIntent = txt.includes("متتبع النوايا") || /^intent/i.test(txt);
+    const hitMemory = txt.includes("مشاريعي والذاكرة") || /^my projects/i.test(txt);
+    if (!hitAgents && !hitIntent && !hitMemory) return;
 
-    if (!isAgentsTab && !isIntentTab && !isMemoryTab) return;
-
-    const clickTarget = btn.tagName === "BUTTON" || btn.getAttribute("role") === "tab" ? btn : btn.closest("button, [role='tab']") || btn;
-    const { host, agentsView, intentView } = attachViewsToModal(clickTarget);
-
-    const groupParent = clickTarget.parentElement;
-    if (groupParent) {
-      Array.from(groupParent.children).forEach(sib => {
-        const sTxt = (sib.textContent || "").replace(/\s+/g, " ").trim();
-        if (/مشاريعي\s*والذاكرة|الوكلاء|متتبع\s*النوايا|my projects|agents|intent/i.test(sTxt)) {
-          const isThis = sib === clickTarget || sib.contains(clickTarget);
-          sib.style.background = isThis ? "#2563eb" : "#0f172a";
-          sib.style.color = isThis ? "#ffffff" : "#e2e8f0";
-        }
-      });
-    }
-
-    if (isAgentsTab) {
-      e.preventDefault();
-      e.stopPropagation();
-      setMemoryContentVisible(host, false);
-      intentView.style.display = "none";
-      agentsView.style.display = "block";
-    } else if (isIntentTab) {
-      e.preventDefault();
-      e.stopPropagation();
-      setMemoryContentVisible(host, false);
-      agentsView.style.display = "none";
-      intentView.style.display = "block";
-    } else if (isMemoryTab) {
-      e.preventDefault();
-      e.stopPropagation();
-      agentsView.style.display = "none";
-      intentView.style.display = "none";
-      setMemoryContentVisible(host, true);
+    const { agentsBox, intentBox } = attachInsideTabBar(tabCandidate);
+    if (hitAgents) {
+      intentBox.style.display = "none";
+      agentsBox.style.display = "block";
+    } else if (hitIntent) {
+      agentsBox.style.display = "none";
+      intentBox.style.display = "block";
+    } else if (hitMemory) {
+      agentsBox.style.display = "none";
+      intentBox.style.display = "none";
     }
   }, true);
 })();
