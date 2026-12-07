@@ -1364,5 +1364,150 @@ function v2StepUndo() {
 </script>
 <!-- ATHEER XAI DROPDOWN I18N END -->
 
+
+<!-- ATHEER XAI PANEL CLOSE & LANG FIX START -->
+<style id="atheer-panel-force-hide-style">
+  #atheer-v2-panel.force-closed {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+</style>
+
+<script id="atheer-panel-close-and-lang-script">
+(function() {
+  const TEXTS = {
+    ar: {
+      dir: "rtl",
+      title: "مشاريعي والذاكرة | MY PROJECTS & Memory",
+      tProjects: "مشاريعي والذاكرة",
+      tAgents: "الوكلاء الذكاء (5)",
+      tTasks: "متتبع النوايا والمهام",
+      memLabel: "الذاكرة والمشاريع المحفوظة:",
+      memPh: "أضف مشروعاً أو ملاحظة ذاكرة...",
+      agentsLabel: "الوكلاء الخمسة المتخصصون:",
+      tasksLabel: "متتبع النوايا والمهام:",
+      taskPh: "أضف مهمة جديدة..."
+    },
+    en: {
+      dir: "ltr",
+      title: "MY PROJECTS & Memory | مشاريعي والذاكرة",
+      tProjects: "MY PROJECTS & Memory",
+      tAgents: "AI AGENTS (5)",
+      tTasks: "Intent & Task Tracker",
+      memLabel: "Saved Projects & Memory:",
+      memPh: "Add a project or memory note...",
+      agentsLabel: "Five Specialized Agents:",
+      tasksLabel: "Intent & Task Tracker:",
+      taskPh: "Add a new task..."
+    }
+  };
+
+  function getCurrentLang() {
+    const v2l = localStorage.getItem("atheer_v2_lang");
+    if (v2l === "ar" || v2l === "en") return v2l;
+    const htmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+    return htmlLang.startsWith("ar") ? "ar" : "en";
+  }
+
+  function applyPanelLanguage(lang) {
+    const d = TEXTS[lang] || TEXTS.ar;
+    localStorage.setItem("atheer_v2_lang", lang);
+    document.documentElement.setAttribute("lang", lang);
+    document.documentElement.setAttribute("dir", d.dir);
+
+    const panel = document.getElementById("atheer-v2-panel");
+    if (panel) panel.setAttribute("dir", d.dir);
+
+    const titleEl = document.getElementById("v2-panel-title");
+    const pTab = document.getElementById("v2-tab-projects");
+    const aTab = document.getElementById("v2-tab-agents");
+    const tTab = document.getElementById("v2-tab-tasks");
+    const mLbl = document.getElementById("v2-mem-label");
+    const mInp = document.getElementById("v2-mem-input");
+    const aLbl = document.getElementById("v2-agents-label");
+    const tLbl = document.getElementById("v2-tasks-label");
+    const tInp = document.getElementById("v2-task-input");
+
+    if (titleEl) titleEl.textContent = d.title;
+    if (pTab) pTab.textContent = d.tProjects;
+    if (aTab) aTab.textContent = d.tAgents;
+    if (tTab) tTab.textContent = d.tTasks;
+    if (mLbl) mLbl.textContent = d.memLabel;
+    if (mInp) mInp.placeholder = d.memPh;
+    if (aLbl) aLbl.textContent = d.agentsLabel;
+    if (tLbl) tLbl.textContent = d.tasksLabel;
+    if (tInp) tInp.placeholder = d.taskPh;
+  }
+
+  function forceClosePanel() {
+    const panel = document.getElementById("atheer-v2-panel");
+    if (!panel) return;
+    panel.classList.remove("open");
+    panel.classList.add("force-closed");
+    panel.style.setProperty("display", "none", "important");
+    panel.setAttribute("hidden", "true");
+  }
+
+  function forceOpenPanel(tabName) {
+    const panel = document.getElementById("atheer-v2-panel");
+    if (!panel) return;
+    panel.classList.remove("force-closed");
+    panel.removeAttribute("hidden");
+    panel.style.setProperty("display", "block", "important");
+    panel.classList.add("open");
+    if (tabName) {
+      document.querySelectorAll("[data-v2-tab]").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".atheer-v2-section").forEach(s => s.classList.remove("active"));
+      const targetTab = document.querySelector(`[data-v2-tab="${tabName}"]`);
+      const targetSec = document.getElementById("v2-sec-" + tabName);
+      if (targetTab) targetTab.classList.add("active");
+      if (targetSec) targetSec.classList.add("active");
+    }
+    applyPanelLanguage(getCurrentLang());
+  }
+
+  document.addEventListener("click", function(e) {
+    const target = e.target;
+    if (!target) return;
+
+    const closeBtn = target.closest("#v2-panel-close");
+    if (closeBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      forceClosePanel();
+      return;
+    }
+
+    const langBtn = target.closest("#v2-lang-toggle");
+    if (langBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = getCurrentLang() === "ar" ? "en" : "ar";
+      applyPanelLanguage(next);
+      return;
+    }
+
+    const hookEl = target.closest("button, a, div, span");
+    if (hookEl && !hookEl.closest("#atheer-v2-panel")) {
+      const txt = (hookEl.textContent || "").trim();
+      if (txt.includes("MY PROJECTS") || txt.includes("مشاريعي")) {
+        forceOpenPanel("projects");
+      } else if (txt.includes("AI AGENTS") || txt.includes("الوكلاء")) {
+        forceOpenPanel("agents");
+      } else if (txt.includes("Intent & Task") || txt.includes("متتبع النوايا") || txt.includes("المهام")) {
+        forceOpenPanel("tasks");
+      }
+    }
+  }, true);
+
+  document.addEventListener("DOMContentLoaded", () => applyPanelLanguage(getCurrentLang()));
+  window.addEventListener("load", () => applyPanelLanguage(getCurrentLang()));
+  setTimeout(() => applyPanelLanguage(getCurrentLang()), 300);
+})();
+</script>
+<!-- ATHEER XAI PANEL CLOSE & LANG FIX END -->
+
 </body>
 </html>
