@@ -1898,5 +1898,52 @@ function v2StepUndo() {
 })();
 </script>
 
+
+<!-- ATHEER XAI V2 KEEP SEND BUTTON VISIBLE -->
+<script>
+(function() {
+  function keepSendButtonVisible() {
+    const allBtns = Array.from(document.querySelectorAll("button"));
+    const sendBtn = allBtns.find(b => {
+      const t = (b.textContent || "").trim();
+      const aria = (b.getAttribute("aria-label") || "").toLowerCase();
+      const title = (b.getAttribute("title") || "").toLowerCase();
+      return t === "➤" || t === "➢" || t === "▶" || aria.includes("send") || title.includes("send");
+    });
+
+    const imgBtn = allBtns.find(b => (b.textContent || "").trim() === "توليد الصور");
+    if (imgBtn) {
+      imgBtn.style.padding = "4px 7px";
+      imgBtn.style.fontSize = "11px";
+      imgBtn.style.borderRadius = "8px";
+      imgBtn.style.flexShrink = "0";
+    }
+
+    if (sendBtn) {
+      const bar = sendBtn.closest("form, div[class*='input'], div[class*='composer'], div[class*='bar']") || sendBtn.parentElement;
+      if (bar) {
+        bar.style.display = "flex";
+        bar.style.alignItems = "center";
+        bar.style.flexWrap = "wrap";
+        bar.style.gap = "6px";
+        bar.style.maxWidth = "100%";
+        bar.style.boxSizing = "border-box";
+        bar.style.overflow = "visible";
+      }
+      sendBtn.style.flexShrink = "0";
+      sendBtn.style.display = "inline-flex";
+      sendBtn.style.alignItems = "center";
+      sendBtn.style.justifyContent = "center";
+      sendBtn.style.visibility = "visible";
+      sendBtn.style.opacity = "1";
+    }
+  }
+
+  keepSendButtonVisible();
+  setInterval(keepSendButtonVisible, 600);
+  document.addEventListener("DOMContentLoaded", keepSendButtonVisible);
+})();
+</script>
+
 </body>
 </html>
