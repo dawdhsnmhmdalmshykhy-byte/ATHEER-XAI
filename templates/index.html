@@ -1922,7 +1922,7 @@ function v2StepUndo() {
 <style id="atheerPolishHeaderComposer">
   header, nav, .topbar, .navbar {
     max-width: 100vw !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 </style>
 <script>
@@ -1982,6 +1982,48 @@ function v2StepUndo() {
   polishUI();
   setInterval(polishUI, 700);
   document.addEventListener("DOMContentLoaded", polishUI);
+})();
+</script>
+
+
+<!-- ATHEER XAI V2 SHOW NAME BADGE CLEANLY -->
+<script>
+(function() {
+  function showNameBadgeCleanly() {
+    const headerBars = Array.from(document.querySelectorAll("header, nav, div")).filter(el => {
+      const t = (el.textContent || "");
+      return t.includes("English") && t.includes("ATHEER");
+    });
+
+    headerBars.forEach(bar => {
+      bar.style.display = "flex";
+      bar.style.alignItems = "center";
+      bar.style.flexWrap = "wrap";
+      bar.style.gap = "4px";
+      bar.style.maxWidth = "100%";
+      bar.style.boxSizing = "border-box";
+      bar.style.overflow = "visible";
+
+      Array.from(bar.children).forEach(child => {
+        const txt = (child.textContent || "").trim();
+        if (txt.includes("داود") || txt.includes("Dawood")) {
+          child.style.display = "inline-flex";
+          child.style.alignItems = "center";
+          child.style.visibility = "visible";
+          child.style.opacity = "1";
+          child.style.flexShrink = "0";
+          child.style.maxWidth = "100%";
+          child.style.whiteSpace = "nowrap";
+          child.style.fontSize = "11px";
+          child.style.padding = "4px 7px";
+        }
+      });
+    });
+  }
+
+  showNameBadgeCleanly();
+  setInterval(showNameBadgeCleanly, 700);
+  document.addEventListener("DOMContentLoaded", showNameBadgeCleanly);
 })();
 </script>
 
