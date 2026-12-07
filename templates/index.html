@@ -30,6 +30,45 @@
         }
         .gold-border { border: 1px solid rgba(212, 175, 55, 0.35); }
     </style>
+
+<style id="atheer-xai-header-dots-fix">
+  html, body {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  #atheer-inline-dots-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    z-index: 9999;
+  }
+  #atheer-inline-dots-btn {
+    background: rgba(15, 23, 42, 0.9);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  #atheer-inline-dots-menu {
+    display: none;
+    position: fixed;
+    top: 56px;
+    right: 12px;
+    left: auto;
+    width: min(260px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    z-index: 10000;
+  }
+  #atheer-inline-dots-menu.open {
+    display: block;
+  }
+</style>
+
 </head>
 <body class="h-screen flex overflow-hidden">
     <aside id="sidebar" class="w-72 glass-panel border-l border-slate-800 flex flex-col justify-between p-4 hidden md:flex">
@@ -374,45 +413,9 @@
   }
 </style>
 
-<button id="atheerDotsTrigger" type="button" aria-label="قائمة أثير" onclick="v2ToggleDotsMenu(event)">&#8942;</button>
 
-<div id="atheerDotsMenu" onclick="event.stopPropagation()">
-  <button type="button" onclick="v2OpenDrawerTab('projects')">MY PROJECTS &amp; Memory</button>
-  <button type="button" onclick="v2OpenDrawerTab('agents')">AI AGENTS (5)</button>
-  <button type="button" onclick="v2OpenDrawerTab('workflow')">Intent &amp; Task Tracker</button>
-  <button type="button" onclick="v2CloseAllDots()" style="color:#94a3b8;border-top:1px solid #1e293b;margin-top:4px;padding-top:8px;">إغلاق</button>
+
 </div>
-
-<div id="atheerV2Drawer" onclick="v2CloseDrawer()">
-  <div id="atheerV2DrawerCard" onclick="event.stopPropagation()">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:8px;">
-      <strong id="v2DrawerTitle" style="color:#facc15;font-size:15px;">ATHEER XAI V2</strong>
-      <button type="button" onclick="v2CloseDrawer()" style="padding:5px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">إغلاق &#10005;</button>
-    </div>
-
-    <!-- TAB 1: MY PROJECTS & MEMORY -->
-    <div id="v2Tab-projects" class="v2-tab-section">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <span id="v2ActiveProjectBadge" style="padding:3px 9px;border-radius:999px;background:rgba(250,204,21,0.15);color:#facc15;font-size:12px;">عام (بدون مشروع محدد)</span>
-        <button type="button" onclick="v2ClearProject()" style="padding:5px 9px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;cursor:pointer;font-size:12px;">الوضع العام</button>
-      </div>
-
-      <input id="v2ProjName" type="text" placeholder="اسم المشروع (مثلاً: قناتي على YouTube)" />
-      <input id="v2ProjGoal" type="text" placeholder="الهدف الرئيسي" />
-      <input id="v2ProjDesc" type="text" placeholder="وصف مختصر" />
-      <button type="button" onclick="v2CreateProject()" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;margin-bottom:10px;">+ إنشاء مشروع</button>
-
-      <div id="v2ProjectsList" style="display:grid;gap:8px;margin-bottom:10px;"></div>
-
-      <div id="v2SelectedProjectBox" style="display:none;padding:10px;border-radius:10px;border:1px solid rgba(250,204,21,0.3);background:#090d1a;margin-bottom:10px;">
-        <div id="v2SelectedProjectInfo" style="margin-bottom:8px;font-size:13px;"></div>
-        <input id="v2TaskTitle" type="text" placeholder="مهمة جديدة للمشروع..." />
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-          <button type="button" onclick="v2AddTask()" style="padding:7px 11px;border-radius:7px;border:none;background:#eab308;color:#090d1a;font-weight:bold;cursor:pointer;font-size:12px;">إضافة مهمة</button>
-          <button type="button" onclick="v2ArchiveCurrentProject()" style="padding:7px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#f8fafc;cursor:pointer;font-size:12px;">أرشفة</button>
-          <button type="button" onclick="v2DeleteCurrentProject()" style="padding:7px 10px;border-radius:7px;border:1px solid #ef4444;background:rgba(239,68,68,0.15);color:#fca5a5;cursor:pointer;font-size:12px;">حذف</button>
-        </div>
-      </div>
 
       <div style="border-top:1px solid #1e293b;padding-top:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -787,6 +790,158 @@ function v2StepUndo() {
   st.status = "running";
   v2RenderWorkflow();
 }
+</script>
+
+
+<!-- ATHEER XAI INLINE 3-DOTS ANCHOR -->
+<style>
+  #atheerDotsInlineBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-inline-start: 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.75);
+    color: #38bdf8;
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #atheerDotsInlineBtn:hover {
+    border-color: #facc15;
+    color: #facc15;
+  }
+  #atheerDotsMenu {
+    display: none;
+    position: fixed;
+    top: 56px;
+    right: 14px;
+    z-index: 10001;
+    width: 225px;
+    max-width: calc(100vw - 28px);
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: #090d1a;
+    color: #f8fafc;
+    padding: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+    direction: rtl;
+  }
+  #atheerDotsMenu button {
+    width: 100%;
+    text-align: right;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #f8fafc;
+    font-size: 13px;
+    cursor: pointer;
+    display: block;
+  }
+  #atheerDotsMenu button:hover {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+  }
+</style>
+
+<div id="atheerDotsMenu" onclick="event.stopPropagation()">
+  <button type="button" onclick="v2OpenDrawerTab('projects')">MY PROJECTS &amp; Memory</button>
+  <button type="button" onclick="v2OpenDrawerTab('agents')">AI AGENTS (5)</button>
+  <button type="button" onclick="v2OpenDrawerTab('workflow')">Intent &amp; Task Tracker</button>
+  <button type="button" onclick="v2CloseAllDots()" style="color:#94a3b8;border-top:1px solid #1e293b;margin-top:4px;padding-top:8px;">إغلاق</button>
+</div>
+
+<script>
+(function() {
+  function mountInlineDotsButton() {
+    if (document.getElementById("atheerDotsInlineBtn")) return true;
+    const btn = document.createElement("button");
+    btn.id = "atheerDotsInlineBtn";
+    btn.type = "button";
+    btn.title = "خيارات أثير المتقدمة";
+    btn.setAttribute("aria-label", "خيارات أثير المتقدمة");
+    btn.innerHTML = "&#8942;";
+    btn.onclick = function(e) {
+      e.stopPropagation();
+      const menu = document.getElementById("atheerDotsMenu");
+      if (!menu) return;
+      const rect = btn.getBoundingClientRect();
+      menu.style.top = Math.min(window.innerHeight - 180, Math.round(rect.bottom + 6)) + "px";
+      menu.style.left = Math.max(10, Math.min(window.innerWidth - 235, Math.round(rect.left - 180))) + "px";
+      menu.style.right = "auto";
+      menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    };
+
+    const candidates = Array.from(document.querySelectorAll("header button, nav button, [class*='header'] button, [class*='topbar'] button, [class*='navbar'] button, button"));
+    const menuBtn = candidates.find(el => {
+      const txt = (el.textContent || "").trim();
+      const aria = (el.getAttribute("aria-label") || "").toLowerCase();
+      const cls = (el.className || "").toString().toLowerCase();
+      return txt === "≡" || txt === "☰" || aria.includes("menu") || aria.includes("sidebar") || cls.includes("menu") || cls.includes("hamburger");
+    });
+
+    if (menuBtn && menuBtn.parentElement) {
+      menuBtn.insertAdjacentElement("afterend", btn);
+      return true;
+    }
+
+    const headerEl = document.querySelector("header, nav, [class*='header'], [class*='topbar']");
+    if (headerEl) {
+      headerEl.appendChild(btn);
+      return true;
+    }
+    return false;
+  }
+
+  if (!mountInlineDotsButton()) {
+    document.addEventListener("DOMContentLoaded", mountInlineDotsButton);
+    window.addEventListener("load", mountInlineDotsButton);
+  }
+})();
+</script>
+
+
+<script id="atheer-xai-header-dots-script">
+(function() {
+  function placeNextToBrand() {
+    const wrap = document.getElementById("atheer-inline-dots-wrap");
+    const btn = document.getElementById("atheer-inline-dots-btn");
+    const menu = document.getElementById("atheer-inline-dots-menu");
+    if (!wrap || !btn) return;
+
+    const allEls = Array.from(document.querySelectorAll("header *, nav *, a, button, span, div, h1, h2"));
+    const brandEl = allEls.find(el => {
+      const txt = (el.textContent || "").trim();
+      return txt === "ATHEER XAI" && el.children.length === 0;
+    }) || document.querySelector("header, nav");
+
+    if (brandEl && brandEl.parentElement) {
+      brandEl.insertAdjacentElement("afterend", wrap);
+    }
+
+    if (menu && btn && !btn.dataset.bound) {
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        menu.classList.toggle("open");
+      });
+      document.addEventListener("click", function(e) {
+        if (!wrap.contains(e.target) && !menu.contains(e.target)) {
+          menu.classList.remove("open");
+        }
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", placeNextToBrand);
+  window.addEventListener("load", placeNextToBrand);
+  setTimeout(placeNextToBrand, 400);
+})();
 </script>
 
 </body>
