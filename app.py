@@ -65,7 +65,7 @@ async def chat_endpoint(
             model="gemini-3.5-flash-lite",
             contents=contents,
             config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
+                system_instruction=SYSTEM_PROMPT + "\n\n" + get_atheer_live_context(message),
                 temperature=0.7,
             ),
         )
@@ -479,3 +479,19 @@ def v2_post_intent_preview(payload: _V2IntentPreviewIn):
         files=payload.files,
         requires_approval=payload.requires_approval,
     )
+
+
+# === ATHEER XAI V2 LIVE DATETIME & POPULATION CONTEXT ===
+from v2_live_facts import build_live_context_prompt as _build_live_context_prompt, get_current_datetime_info as _get_current_datetime_info
+
+
+def get_atheer_live_context(user_message: str = "") -> str:
+    return _build_live_context_prompt(user_message=user_message, tz_name="Asia/Aden")
+
+
+@app.get("/api/v2/facts/context")
+def v2_get_facts_context(q: str = ""):
+    return {
+        "datetime": _get_current_datetime_info("Asia/Aden"),
+        "context": get_atheer_live_context(q),
+    }
