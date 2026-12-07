@@ -5,6 +5,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 _POP_FILE = Path(__file__).resolve().parent / "population_data.json"
+_AR_DAYS = ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
 
 
 def get_current_datetime_info(tz_name: str = "Asia/Aden") -> str:
@@ -14,7 +15,8 @@ def get_current_datetime_info(tz_name: str = "Asia/Aden") -> str:
         tz = ZoneInfo("UTC")
         tz_name = "UTC"
     now = datetime.now(tz)
-    return now.strftime("%Y-%m-%d %H:%M:%S") + f" ({tz_name})"
+    day_ar = _AR_DAYS[now.weekday()]
+    return f"{day_ar}، {now.strftime('%Y-%m-%d')} — الساعة {now.strftime('%H:%M:%S')} ({tz_name})"
 
 
 def lookup_country_population(query_text: str) -> Optional[str]:
@@ -40,10 +42,10 @@ def lookup_country_population(query_text: str) -> Optional[str]:
 def build_live_context_prompt(user_message: str, tz_name: str = "Asia/Aden") -> str:
     dt_str = get_current_datetime_info(tz_name)
     lines = [
-        f"[معلومات الوقت والتاريخ الحالية من الخادم]: {dt_str}",
+        f"[الوقت والتاريخ الفعلي الآن]: {dt_str}",
         "تعليمات الدقة الإلزامية:",
-        "- إذا سأل المستخدم عن الوقت أو التاريخ أو اليوم، أجب بدقة استناداً إلى التاريخ والوقت الحاليين أعلاه.",
-        "- إذا سأل المستخدم عن تعداد سكان دولة، اذكر أحدث رقم تقديري أو إحصائي معروف مع توضيح سنة التقدير والمصدر (مثل تقديرات الأمم المتحدة أو البيانات الرسمية)، ووضّح أن الأرقام تقديرية وتتغير باستمرار ولا تدّعِ عدّاً لحظياً مطلقاً.",
+        "- عند السؤال عن الوقت أو التاريخ أو اليوم، اذكر اليوم والتاريخ والوقت كما وردت أعلاه بدقة وبأسلوب طبيعي دون قول عبارة 'بحسب توقيت الخادم'.",
+        "- عند السؤال عن تعداد سكان دولة، اذكر أحدث رقم تقديري أو إحصائي معروف مع توضيح سنة التقدير والمصدر (مثل تقديرات الأمم المتحدة أو البيانات الرسمية)، ووضّح أن الأرقام تقديرية وتتغير باستمرار ولا تدّعِ عدّاً لحظياً مطلقاً.",
     ]
     pop_hit = lookup_country_population(user_message or "")
     if pop_hit:
