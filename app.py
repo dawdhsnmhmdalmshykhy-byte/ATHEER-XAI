@@ -76,6 +76,7 @@ async def chat_endpoint(
 
 @app.post("/api/generate-image")
 async def generate_image(prompt: str = Form(...)):
+    import urllib.parse
     clean_prompt = (prompt or "").strip()
     if not clean_prompt:
         return JSONResponse({"error": "يرجى إدخال وصف واضح للصورة."}, status_code=400)
@@ -83,19 +84,24 @@ async def generate_image(prompt: str = Form(...)):
     last_err = ""
     genai_client = globals().get("client")
 
-    # 1) Try current Gemini image-capable models via generate_content
+    # 1) Discover active Gemini models dynamically (excluding deprecated 2.0-flash)
     if genai_client is not None:
-        candidate_models = ["gemini-2.5-flash-image", "gemini-2.0-flash"]
+        candidate_models = []
         try:
             for m in genai_client.models.list():
-                m_name = getattr(m, "name", "") or ""
-                short_name = m_name.split("/")[-1]
-                if "image" in short_name.lower() and short_name not in candidate_models:
-                    candidate_models.insert(0, short_name)
-        except Exception:
-            pass
+                m_name = (getattr(m, "name", "") or "").split("/")[-1]
+                low = m_name.lower()
+                if not m_name or "2.0-flash" in low or "embedding" in low or "veo" in low:
+                    continue
+                if "image" in low or "flash" in low:
+                    if "image" in low:
+                        candidate_models.insert(0, m_name)
+                    elif m_name not in candidate_models:
+                        candidate_models.append(m_name)
+        except Exception as e:
+            last_err = f"list_models: {str(e)[:100]}"
 
-        for img_model in candidate_models:
+        for img_model in candidate_models[:4]:
             try:
                 gem_res = genai_client.models.generate_content(
                     model=img_model,
@@ -112,12 +118,12 @@ async def generate_image(prompt: str = Form(...)):
                             b64 = raw if isinstance(raw, str) else base64.b64encode(raw).decode("utf-8")
                             return {"image": f"data:{mime};base64,{b64}"}
             except Exception as e:
-                last_err = f"{img_model}: {str(e)[:140]}"
+                last_err = f"{last_err} | {img_model}: {str(e)[:120]}"
 
-    # 2) Optional Hugging Face fallback if HF_API_KEY is configured
+    # 2) Optional Hugging Face fallback if HF_API_KEY is present
     hf_key = os.getenv("HF_API_KEY") or globals().get("HF_API_KEY")
     if hf_key:
-        for hf_model in ("stabilityai/stable-diffusion-xl-base-1.0", "black-forest-labs/FLUX.1-dev"):
+        for hf_model in ("black-forest-labs/FLUX.1-schnell", "stabilityai/stable-diffusion-xl-base-1.0"):
             try:
                 api_url = f"https://router.huggingface.co/hf-inference/models/{hf_model}"
                 headers = {"Authorization": f"Bearer {hf_key}"}
@@ -126,12 +132,24 @@ async def generate_image(prompt: str = Form(...)):
                     mime = res.headers.get("content-type", "image/jpeg").split(";")[0].strip() or "image/jpeg"
                     img_b64 = base64.b64encode(res.content).decode("utf-8")
                     return {"image": f"data:{mime};base64,{img_b64}"}
-                last_err = f"{last_err} | HF({hf_model}) {res.status_code}"
             except Exception as e:
-                last_err = f"{last_err} | HF({hf_model}): {str(e)[:100]}"
+                last_err = f"{last_err} | HF({hf_model}): {str(e)[:90]}"
+
+    # 3) Free public image generation fallback
+    try:
+        encoded_prompt = urllib.parse.quote(clean_prompt[:300])
+        poll_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?nologo=true"
+        res = requests.get(poll_url, timeout=60)
+        if res.status_code == 200 and res.content and len(res.content) > 1000:
+            mime = res.headers.get("content-type", "image/jpeg").split(";")[0].strip() or "image/jpeg"
+            img_b64 = base64.b64encode(res.content).decode("utf-8")
+            return {"image": f"data:{mime};base64,{img_b64}"}
+        last_err = f"{last_err} | pollinations status {res.status_code}"
+    except Exception as e:
+        last_err = f"{last_err} | pollinations: {str(e)[:100]}"
 
     return JSONResponse(
-        {"error": f"تعذر توليد الصورة حالياً. {last_err or 'تأكد من توفر نموذج صور مفعّل في مفتاح API.'}"},
+        {"error": f"تعذر توليد الصورة حالياً. {last_err}"},
         status_code=503,
     )
 
