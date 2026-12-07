@@ -190,6 +190,26 @@ async def get_history(uid: str):
     conn.close()
     return {"uid": uid, "messages": rows}
 
+
+# --- ATHEER XAI V2 Agents Fallback & Router ---
+try:
+    import v2_agents  # noqa: F401
+except Exception:
+    pass
+
+@app.get("/api/v2/agents")
+async def v2_agents_list():
+    return {
+        "agents": [
+            {"id": "review", "name_ar": "وكيل المراجعة", "name_en": "Review Agent"},
+            {"id": "coding", "name_ar": "وكيل البرمجة", "name_en": "Coding Agent"},
+            {"id": "business", "name_ar": "وكيل الأعمال", "name_en": "Business Agent"},
+            {"id": "research", "name_ar": "وكيل البحث", "name_en": "Research Agent"},
+            {"id": "study", "name_ar": "وكيل الدراسة", "name_en": "Study Agent"},
+        ]
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8080))

@@ -944,5 +944,358 @@ function v2StepUndo() {
 })();
 </script>
 
+
+<!-- ATHEER XAI V2 BILINGUAL PANEL START -->
+<style id="atheer-v2-bilingual-style">
+  #atheer-v2-panel {
+    display: none;
+    position: fixed;
+    top: 62px;
+    right: 12px;
+    width: min(340px, calc(100vw - 24px));
+    max-height: 75vh;
+    overflow-y: auto;
+    background: #0b1220;
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    z-index: 10001;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    box-sizing: border-box;
+    font-size: 13px;
+  }
+  #atheer-v2-panel.open {
+    display: block;
+  }
+  .atheer-v2-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .atheer-v2-tab {
+    flex: 1;
+    min-width: 90px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: #111c33;
+    color: #e2e8f0;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .atheer-v2-tab.active {
+    background: #1d4ed8;
+    border-color: #60a5fa;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .atheer-v2-section {
+    display: none;
+  }
+  .atheer-v2-section.active {
+    display: block;
+  }
+  .atheer-v2-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .atheer-v2-input {
+    flex: 1;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 12px;
+  }
+  .atheer-v2-btn {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .atheer-v2-list {
+    margin-top: 8px;
+    padding-inline-start: 18px;
+  }
+  .atheer-v2-list li {
+    margin-bottom: 6px;
+    line-height: 1.45;
+  }
+</style>
+
+<div id="atheer-v2-panel" aria-live="polite">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong id="v2-panel-title">مشاريعي والذاكرة | MY PROJECTS & Memory</strong>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" id="v2-lang-toggle" class="atheer-v2-tab" style="flex:none;min-width:auto;padding:4px 8px;">EN / عربي</button>
+      <button type="button" id="v2-panel-close" class="atheer-v2-tab" style="flex:none;min-width:auto;padding:4px 8px;">✕</button>
+    </div>
+  </div>
+
+  <div class="atheer-v2-tabs">
+    <button type="button" class="atheer-v2-tab active" data-v2-tab="projects" id="v2-tab-projects">MY PROJECTS & Memory</button>
+    <button type="button" class="atheer-v2-tab" data-v2-tab="agents" id="v2-tab-agents">AI AGENTS (5)</button>
+    <button type="button" class="atheer-v2-tab" data-v2-tab="tasks" id="v2-tab-tasks">Intent & Task Tracker</button>
+  </div>
+
+  <div class="atheer-v2-section active" id="v2-sec-projects">
+    <div id="v2-mem-label">الذاكرة والمشاريع المحفوظة:</div>
+    <div class="atheer-v2-row">
+      <input type="text" id="v2-mem-input" class="atheer-v2-input" placeholder="أضف مشروعاً أو ملاحظة ذاكرة..." />
+      <button type="button" id="v2-mem-add" class="atheer-v2-btn">+</button>
+    </div>
+    <ul class="atheer-v2-list" id="v2-mem-list"></ul>
+  </div>
+
+  <div class="atheer-v2-section" id="v2-sec-agents">
+    <div id="v2-agents-label">الوكلاء الخمسة المتخصصون:</div>
+    <ul class="atheer-v2-list" id="v2-agents-list"></ul>
+  </div>
+
+  <div class="atheer-v2-section" id="v2-sec-tasks">
+    <div id="v2-tasks-label">متتبع النوايا والمهام:</div>
+    <div class="atheer-v2-row">
+      <input type="text" id="v2-task-input" class="atheer-v2-input" placeholder="أضف مهمة جديدة..." />
+      <button type="button" id="v2-task-add" class="atheer-v2-btn">+</button>
+    </div>
+    <ul class="atheer-v2-list" id="v2-task-list"></ul>
+  </div>
+</div>
+
+<script id="atheer-v2-bilingual-script">
+(function() {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      projectsTab: "مشاريعي والذاكرة (MY PROJECTS & Memory)",
+      agentsTab: "الوكلاء (5) (AI AGENTS)",
+      tasksTab: "النوايا والمهام (Intent & Task Tracker)",
+      memLabel: "الذاكرة والمشاريع المحفوظة:",
+      memPlaceholder: "أضف مشروعاً أو ملاحظة ذاكرة...",
+      agentsLabel: "الوكلاء الخمسة المتخصصون:",
+      tasksLabel: "متتبع النوايا والمهام:",
+      taskPlaceholder: "أضف مهمة جديدة...",
+      agents: [
+        "وكيل المراجعة (Review Agent) — تدقيق الكود والمخرجات",
+        "وكيل البرمجة (Coding Agent) — بناء وتصحيح الأنظمة",
+        "وكيل الأعمال (Business Agent) — التخطيط والمنتجات",
+        "وكيل البحث (Research Agent) — التحليل والبحث المعمق",
+        "وكيل الدراسة (Study Agent) — الشرح والتلخيص المنظم"
+      ]
+    },
+    en: {
+      dir: "ltr",
+      projectsTab: "MY PROJECTS & Memory",
+      agentsTab: "AI AGENTS (5)",
+      tasksTab: "Intent & Task Tracker",
+      memLabel: "Saved Projects & Memory:",
+      memPlaceholder: "Add a project or memory note...",
+      agentsLabel: "Five Specialized Agents:",
+      tasksLabel: "Intent & Task Tracker:",
+      taskPlaceholder: "Add a new task...",
+      agents: [
+        "Review Agent — Code & output audit",
+        "Coding Agent — Build & debug systems",
+        "Business Agent — Planning & products",
+        "Research Agent — Deep analysis & research",
+        "Study Agent — Structured learning & summary"
+      ]
+    }
+  };
+
+  function getLang() {
+    const htmlLang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+    const htmlDir = (document.documentElement.getAttribute("dir") || "").toLowerCase();
+    const saved = localStorage.getItem("atheer_v2_lang");
+    if (saved === "ar" || saved === "en") return saved;
+    if (htmlLang.startsWith("ar") || htmlDir === "rtl") return "ar";
+    return "en";
+  }
+
+  function applyLang(lang) {
+    const dict = I18N[lang] || I18N.ar;
+    localStorage.setItem("atheer_v2_lang", lang);
+    document.documentElement.setAttribute("lang", lang);
+    document.documentElement.setAttribute("dir", dict.dir);
+
+    const panel = document.getElementById("atheer-v2-panel");
+    if (panel) panel.setAttribute("dir", dict.dir);
+
+    const tProj = document.getElementById("v2-tab-projects");
+    const tAg = document.getElementById("v2-tab-agents");
+    const tTask = document.getElementById("v2-tab-tasks");
+    if (tProj) tProj.textContent = dict.projectsTab;
+    if (tAg) tAg.textContent = dict.agentsTab;
+    if (tTask) tTask.textContent = dict.tasksTab;
+
+    const memLabel = document.getElementById("v2-mem-label");
+    const memInput = document.getElementById("v2-mem-input");
+    const agLabel = document.getElementById("v2-agents-label");
+    const taskLabel = document.getElementById("v2-tasks-label");
+    const taskInput = document.getElementById("v2-task-input");
+
+    if (memLabel) memLabel.textContent = dict.memLabel;
+    if (memInput) memInput.placeholder = dict.memPlaceholder;
+    if (agLabel) agLabel.textContent = dict.agentsLabel;
+    if (taskLabel) taskLabel.textContent = dict.tasksLabel;
+    if (taskInput) taskInput.placeholder = dict.taskPlaceholder;
+
+    const agList = document.getElementById("v2-agents-list");
+    if (agList) {
+      agList.innerHTML = dict.agents.map(a => `<li>${a}</li>`).join("");
+    }
+  }
+
+  function loadStore(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveStore(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function renderLists() {
+    const mems = loadStore("atheer_v2_memories", ["ATHEER XAI V2 — Persistent Memory & Projects"]);
+    const tasks = loadStore("atheer_v2_tasks", ["Verify header menu & bilingual V2 tabs"]);
+
+    const memList = document.getElementById("v2-mem-list");
+    if (memList) {
+      memList.innerHTML = mems.map((m, i) => `<li>${m} <button type="button" data-del-mem="${i}" style="margin-inline-start:6px;cursor:pointer;">×</button></li>`).join("");
+      memList.querySelectorAll("[data-del-mem]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-del-mem"));
+          const next = loadStore("atheer_v2_memories", []).filter((_, j) => j !== idx);
+          saveStore("atheer_v2_memories", next);
+          renderLists();
+        });
+      });
+    }
+
+    const taskList = document.getElementById("v2-task-list");
+    if (taskList) {
+      taskList.innerHTML = tasks.map((t, i) => `<li>${t} <button type="button" data-del-task="${i}" style="margin-inline-start:6px;cursor:pointer;">×</button></li>`).join("");
+      taskList.querySelectorAll("[data-del-task]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-del-task"));
+          const next = loadStore("atheer_v2_tasks", []).filter((_, j) => j !== idx);
+          saveStore("atheer_v2_tasks", next);
+          renderLists();
+        });
+      });
+    }
+  }
+
+  function bindPanel() {
+    const panel = document.getElementById("atheer-v2-panel");
+    const closeBtn = document.getElementById("v2-panel-close");
+    const langBtn = document.getElementById("v2-lang-toggle");
+    if (!panel) return;
+
+    if (closeBtn && !closeBtn.dataset.bound) {
+      closeBtn.dataset.bound = "1";
+      closeBtn.addEventListener("click", () => panel.classList.remove("open"));
+    }
+
+    if (langBtn && !langBtn.dataset.bound) {
+      langBtn.dataset.bound = "1";
+      langBtn.addEventListener("click", () => {
+        const nextLang = getLang() === "ar" ? "en" : "ar";
+        applyLang(nextLang);
+      });
+    }
+
+    document.querySelectorAll("[data-v2-tab]").forEach(tab => {
+      if (tab.dataset.bound) return;
+      tab.dataset.bound = "1";
+      tab.addEventListener("click", () => {
+        const target = tab.getAttribute("data-v2-tab");
+        document.querySelectorAll("[data-v2-tab]").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".atheer-v2-section").forEach(s => s.classList.remove("active"));
+        tab.classList.add("active");
+        const sec = document.getElementById("v2-sec-" + target);
+        if (sec) sec.classList.add("active");
+      });
+    });
+
+    const memAdd = document.getElementById("v2-mem-add");
+    const memInput = document.getElementById("v2-mem-input");
+    if (memAdd && memInput && !memAdd.dataset.bound) {
+      memAdd.dataset.bound = "1";
+      memAdd.addEventListener("click", () => {
+        const val = (memInput.value || "").trim();
+        if (!val) return;
+        const arr = loadStore("atheer_v2_memories", []);
+        arr.unshift(val);
+        saveStore("atheer_v2_memories", arr);
+        memInput.value = "";
+        renderLists();
+      });
+    }
+
+    const taskAdd = document.getElementById("v2-task-add");
+    const taskInput = document.getElementById("v2-task-input");
+    if (taskAdd && taskInput && !taskAdd.dataset.bound) {
+      taskAdd.dataset.bound = "1";
+      taskAdd.addEventListener("click", () => {
+        const val = (taskInput.value || "").trim();
+        if (!val) return;
+        const arr = loadStore("atheer_v2_tasks", []);
+        arr.unshift(val);
+        saveStore("atheer_v2_tasks", arr);
+        taskInput.value = "";
+        renderLists();
+      });
+    }
+
+    // ربط عناصر القائمة الموجودة لفتح اللوحة على التبويب المناسب
+    document.querySelectorAll("button, a, div, span").forEach(el => {
+      if (el.dataset.v2Hooked) return;
+      const txt = (el.textContent || "").trim();
+      if (txt.includes("MY PROJECTS") || txt.includes("مشاريعي")) {
+        el.dataset.v2Hooked = "1";
+        el.addEventListener("click", () => {
+          panel.classList.add("open");
+          document.querySelector('[data-v2-tab="projects"]')?.click();
+        });
+      } else if (txt.includes("AI AGENTS") || txt.includes("الوكلاء")) {
+        el.dataset.v2Hooked = "1";
+        el.addEventListener("click", () => {
+          panel.classList.add("open");
+          document.querySelector('[data-v2-tab="agents"]')?.click();
+        });
+      } else if (txt.includes("Intent & Task") || txt.includes("المهام") || txt.includes("النوايا")) {
+        el.dataset.v2Hooked = "1";
+        el.addEventListener("click", () => {
+          panel.classList.add("open");
+          document.querySelector('[data-v2-tab="tasks"]')?.click();
+        });
+      }
+    });
+
+    applyLang(getLang());
+    renderLists();
+  }
+
+  document.addEventListener("DOMContentLoaded", bindPanel);
+  window.addEventListener("load", bindPanel);
+  setTimeout(bindPanel, 500);
+})();
+</script>
+<!-- ATHEER XAI V2 BILINGUAL PANEL END -->
+
 </body>
 </html>
