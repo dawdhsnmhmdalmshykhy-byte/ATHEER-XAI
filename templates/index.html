@@ -1857,5 +1857,46 @@ function v2StepUndo() {
 })();
 </script>
 
+
+<!-- ATHEER XAI V2 IMAGE BUTTON ARABIC LABEL -->
+<script>
+(function() {
+  function applyArabicImageButtonLabel() {
+    const candidates = Array.from(document.querySelectorAll("button, [role='button'], span, div"));
+    for (const el of candidates) {
+      const txt = (el.textContent || "").trim();
+      const title = (el.getAttribute("title") || "").toLowerCase();
+      const aria = (el.getAttribute("aria-label") || "").toLowerCase();
+      const onclickAttr = (el.getAttribute("onclick") || "").toLowerCase();
+      const isPaletteBtn =
+        txt === "🎨" ||
+        title.includes("image") ||
+        title.includes("color") ||
+        title.includes("palette") ||
+        aria.includes("image") ||
+        aria.includes("palette") ||
+        onclickAttr.includes("image");
+
+      if (isPaletteBtn && el.children.length === 0) {
+        el.textContent = "توليد الصور";
+        el.setAttribute("title", "توليد الصور");
+        el.setAttribute("aria-label", "توليد الصور");
+        el.style.padding = "6px 10px";
+        el.style.borderRadius = "10px";
+        el.style.fontSize = "12px";
+        el.style.fontWeight = "700";
+        el.style.whiteSpace = "nowrap";
+        el.style.width = "auto";
+        el.style.minWidth = "fit-content";
+      }
+    }
+  }
+
+  applyArabicImageButtonLabel();
+  setInterval(applyArabicImageButtonLabel, 700);
+  document.addEventListener("DOMContentLoaded", applyArabicImageButtonLabel);
+})();
+</script>
+
 </body>
 </html>
