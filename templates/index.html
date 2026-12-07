@@ -1509,5 +1509,197 @@ function v2StepUndo() {
 </script>
 <!-- ATHEER XAI PANEL CLOSE & LANG FIX END -->
 
+
+<!-- ATHEER XAI V2 TAB CLICK GUARANTEED FIX -->
+<script>
+(function() {
+  function ensureTabContainersAndHandlers() {
+    const allButtons = Array.from(document.querySelectorAll("button"));
+    const tabMemoryBtn = allButtons.find(b => /مشاريعي والذاكرة|my projects/i.test((b.textContent || "")));
+    const tabAgentsBtn = allButtons.find(b => /الوكلاء|agents/i.test((b.textContent || "")));
+    const tabIntentBtn = allButtons.find(b => /متتبع النوايا|intent/i.test((b.textContent || "")));
+
+    if (!tabMemoryBtn && !tabAgentsBtn && !tabIntentBtn) return;
+
+    const modalRoot = (tabAgentsBtn || tabIntentBtn || tabMemoryBtn).closest("div[style*='fixed'], div[class*='modal'], div[class*='drawer'], div[class*='panel']") || document.body;
+
+    let agentsView = document.getElementById("atheerGuaranteedAgentsView");
+    if (!agentsView) {
+      agentsView = document.createElement("div");
+      agentsView.id = "atheerGuaranteedAgentsView";
+      agentsView.style.cssText = "display:none;margin-top:12px;padding:10px;border-radius:10px;background:#090d1a;border:1px solid rgba(56,189,248,0.35);color:#f8fafc;direction:rtl;";
+      agentsView.innerHTML = `
+        <div style="font-weight:bold;color:#38bdf8;margin-bottom:8px;">الوكلاء الذكاء الاصطناعي (5)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button type="button" class="ag-pick-btn" data-ag="review" style="padding:6px 10px;border-radius:7px;border:1px solid #38bdf8;background:#0284c7;color:#fff;cursor:pointer;font-size:12px;">Review Agent</button>
+          <button type="button" class="ag-pick-btn" data-ag="coding" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Coding Agent</button>
+          <button type="button" class="ag-pick-btn" data-ag="business" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Business Agent</button>
+          <button type="button" class="ag-pick-btn" data-ag="research" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Research Agent</button>
+          <button type="button" class="ag-pick-btn" data-ag="study" style="padding:6px 10px;border-radius:7px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-size:12px;">Study Agent</button>
+        </div>
+        <textarea id="agGuaranteedPrompt" rows="3" placeholder="اكتب النص أو الكود أو المطلوب للوكيل..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;"></textarea>
+        <button id="agGuaranteedRun" type="button" style="width:100%;padding:8px;border-radius:8px;border:none;background:#facc15;color:#090d1a;font-weight:bold;cursor:pointer;margin-bottom:8px;">تشغيل الوكيل</button>
+        <pre id="agGuaranteedOut" style="white-space:pre-wrap;word-break:break-word;background:#020617;padding:8px;border-radius:8px;color:#e2e8f0;font-size:12px;margin:0;min-height:40px;"></pre>
+      `;
+      modalRoot.appendChild(agentsView);
+    }
+
+    let intentView = document.getElementById("atheerGuaranteedIntentView");
+    if (!intentView) {
+      intentView = document.createElement("div");
+      intentView.id = "atheerGuaranteedIntentView";
+      intentView.style.cssText = "display:none;margin-top:12px;padding:10px;border-radius:10px;background:#090d1a;border:1px solid rgba(250,204,21,0.35);color:#f8fafc;direction:rtl;";
+      intentView.innerHTML = `
+        <div style="font-weight:bold;color:#facc15;margin-bottom:8px;">متتبع النوايا والمهام والشفافية</div>
+        <input id="wfGuaranteedGoal" type="text" placeholder="اكتب الهدف أو المهمة متعددة الخطوات..." style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-bottom:8px;" />
+        <button id="wfGuaranteedPreview" type="button" style="width:100%;padding:8px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;margin-bottom:8px;">معاينة النية</button>
+        <div id="wfGuaranteedResult" style="font-size:12px;color:#e2e8f0;white-space:pre-wrap;"></div>
+      `;
+      modalRoot.appendChild(intentView);
+    }
+
+    let selectedAgent = "review";
+    agentsView.querySelectorAll(".ag-pick-btn").forEach(btn => {
+      btn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectedAgent = btn.getAttribute("data-ag") || "review";
+        agentsView.querySelectorAll(".ag-pick-btn").forEach(b => {
+          const active = b === btn;
+          b.style.background = active ? "#0284c7" : "#1e293b";
+          b.style.borderColor = active ? "#38bdf8" : "#475569";
+        });
+      };
+    });
+
+    const runBtn = document.getElementById("agGuaranteedRun");
+    if (runBtn) {
+      runBtn.onclick = async function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const promptVal = (document.getElementById("agGuaranteedPrompt") || {}).value || "";
+        const outEl = document.getElementById("agGuaranteedOut");
+        if (!promptVal.trim()) return;
+        if (outEl) outEl.textContent = "جاري التنفيذ...";
+        try {
+          const res = await fetch("/api/v2/agents/run", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+              user_id: (window.ATHEER_V2 && window.ATHEER_V2.getUserId && window.ATHEER_V2.getUserId()) || "guest_user",
+              agent_name: selectedAgent,
+              prompt: promptVal.trim(),
+              project_id: (window.ATHEER_V2 && window.ATHEER_V2.activeProjectId) || null
+            })
+          });
+          const data = await res.json();
+          if (outEl) outEl.textContent = data.output || JSON.stringify(data, null, 2);
+        } catch (err) {
+          if (outEl) outEl.textContent = "تعذر تشغيل الوكيل حالياً.";
+        }
+      };
+    }
+
+    const wfBtn = document.getElementById("wfGuaranteedPreview");
+    if (wfBtn) {
+      wfBtn.onclick = async function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const goalVal = (document.getElementById("wfGuaranteedGoal") || {}).value || "";
+        const resBox = document.getElementById("wfGuaranteedResult");
+        if (!goalVal.trim()) return;
+        if (resBox) resBox.textContent = "جاري تحليل النية...";
+        try {
+          const res = await fetch("/api/v2/intent/preview", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+              user_id: (window.ATHEER_V2 && window.ATHEER_V2.getUserId && window.ATHEER_V2.getUserId()) || "guest_user",
+              goal_text: goalVal.trim(),
+              project_id: (window.ATHEER_V2 && window.ATHEER_V2.activeProjectId) || null,
+              requires_approval: true
+            })
+          });
+          const plan = await res.json();
+          const stepsTxt = (plan.steps || []).map(s => `- ${s.index}. ${s.title}`).join("\n");
+          const exp = plan.explainability || {};
+          if (resBox) {
+            resBox.textContent =
+              `النية المفهومة: ${plan.understood_intent || goalVal}\n` +
+              `الخطوات:\n${stepsTxt}\n` +
+              `المصادر: ${(exp.sources_used || []).join("، ")}\n` +
+              `سبب الاختيار: ${exp.selection_reason || ""}`;
+          }
+        } catch (err) {
+          if (resBox) resBox.textContent = "تعذر معاينة النية حالياً.";
+        }
+      };
+    }
+
+    function setActiveTabButton(activeBtn) {
+      [tabMemoryBtn, tabAgentsBtn, tabIntentBtn].forEach(b => {
+        if (!b) return;
+        if (b === activeBtn) {
+          b.style.background = "#2563eb";
+          b.style.color = "#ffffff";
+        } else {
+          b.style.background = "#0f172a";
+          b.style.color = "#e2e8f0";
+        }
+      });
+    }
+
+    function toggleMemorySections(show) {
+      const memInput = document.querySelector("input[placeholder*='أضف مشروعاً'], input[placeholder*='ذاكرة']");
+      if (memInput) {
+        let container = memInput.parentElement;
+        while (container && container !== modalRoot && container.parentElement !== modalRoot) {
+          container = container.parentElement;
+        }
+        if (container && container !== agentsView && container !== intentView) {
+          container.style.display = show ? "" : "none";
+        }
+      }
+    }
+
+    if (tabMemoryBtn && !tabMemoryBtn.dataset.v2Bound) {
+      tabMemoryBtn.dataset.v2Bound = "1";
+      tabMemoryBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        setActiveTabButton(tabMemoryBtn);
+        agentsView.style.display = "none";
+        intentView.style.display = "none";
+        toggleMemorySections(true);
+      }, true);
+    }
+
+    if (tabAgentsBtn && !tabAgentsBtn.dataset.v2Bound) {
+      tabAgentsBtn.dataset.v2Bound = "1";
+      tabAgentsBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        setActiveTabButton(tabAgentsBtn);
+        toggleMemorySections(false);
+        intentView.style.display = "none";
+        agentsView.style.display = "block";
+      }, true);
+    }
+
+    if (tabIntentBtn && !tabIntentBtn.dataset.v2Bound) {
+      tabIntentBtn.dataset.v2Bound = "1";
+      tabIntentBtn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        setActiveTabButton(tabIntentBtn);
+        toggleMemorySections(false);
+        agentsView.style.display = "none";
+        intentView.style.display = "block";
+      }, true);
+    }
+  }
+
+  setInterval(ensureTabContainersAndHandlers, 600);
+  document.addEventListener("DOMContentLoaded", ensureTabContainersAndHandlers);
+})();
+</script>
+
 </body>
 </html>
