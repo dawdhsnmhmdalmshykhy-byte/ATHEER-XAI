@@ -1297,5 +1297,72 @@ function v2StepUndo() {
 </script>
 <!-- ATHEER XAI V2 BILINGUAL PANEL END -->
 
+
+<!-- ATHEER XAI DROPDOWN I18N START -->
+<script id="atheer-xai-dropdown-i18n">
+(function() {
+  const MAP_AR = {
+    "MY PROJECTS & Memory": "مشاريعي والذاكرة",
+    "AI AGENTS (5)": "الوكلاء الذكاء (5)",
+    "Intent & Task Tracker": "متتبع النوايا والمهام"
+  };
+
+  const REVERSE_EN = {};
+  Object.keys(MAP_AR).forEach(en => {
+    REVERSE_EN[MAP_AR[en]] = en;
+  });
+
+  function isArabicPage() {
+    const lang = (document.documentElement.getAttribute("lang") || "").toLowerCase();
+    const dir = (document.documentElement.getAttribute("dir") || "").toLowerCase();
+    const saved = (localStorage.getItem("atheer_v2_lang") || localStorage.getItem("lang") || "").toLowerCase();
+    if (saved === "ar") return true;
+    if (saved === "en") return false;
+    if (lang.startsWith("ar") || dir === "rtl") return true;
+    return Array.from(document.querySelectorAll("button, a, span, div")).some(
+      el => (el.textContent || "").trim() === "إغلاق"
+    );
+  }
+
+  function translateMenuItems() {
+    const ar = isArabicPage();
+    const nodes = document.querySelectorAll("button, a, div, span, li");
+
+    nodes.forEach(el => {
+      if (el.children.length > 0) return;
+      const raw = (el.textContent || "").trim();
+      if (!raw) return;
+
+      if (ar && MAP_AR[raw]) {
+        el.dataset.enLabel = raw;
+        el.textContent = MAP_AR[raw];
+      } else if (!ar) {
+        if (el.dataset.enLabel) {
+          el.textContent = el.dataset.enLabel;
+        } else if (REVERSE_EN[raw]) {
+          el.textContent = REVERSE_EN[raw];
+        }
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", translateMenuItems);
+  window.addEventListener("load", translateMenuItems);
+  document.addEventListener("click", () => setTimeout(translateMenuItems, 30));
+
+  const obs = new MutationObserver(() => translateMenuItems());
+  obs.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["lang", "dir"]
+  });
+
+  setTimeout(translateMenuItems, 200);
+  setTimeout(translateMenuItems, 800);
+})();
+</script>
+<!-- ATHEER XAI DROPDOWN I18N END -->
+
 </body>
 </html>
