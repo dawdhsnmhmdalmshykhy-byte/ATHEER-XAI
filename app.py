@@ -636,3 +636,16 @@ def v2_get_facts_context(q: str = ""):
         "datetime": _get_current_datetime_info("Asia/Aden"),
         "context": get_atheer_live_context(q),
     }
+
+# ATHEER_POLISHED_GREETING_REPLY_V1
+def _atheer_clean_greeting_reply(user_text: str, reply_text: str) -> str:
+    t = (user_text or '').strip().lower()
+    greetings = ('مرحبا', 'مرحباً', 'اهلا', 'أهلا', 'اهلاً', 'أهلاً', 'السلام عليكم', 'hi', 'hello', 'hey')
+    if t in greetings or (len(t) <= 12 and any(t.startswith(g) for g in greetings)):
+        return (
+            'مرحباً بك في ATHEER XAI | أثير 🚀\n\n'
+            'أنا **أثير**، مساعدك الذكي في الذكاء الاصطناعي، وهندسة البرمجيات، '
+            'والروبوتات، وعلوم الفضاء، والأمن السيبراني.\n\n'
+            'كيف يمكنني مساعدتك اليوم?'
+        ).replace('?', '؟')
+    return reply_text
