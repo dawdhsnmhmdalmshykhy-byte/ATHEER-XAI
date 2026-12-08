@@ -2337,11 +2337,13 @@ function v2StepUndo() {
   window.addEventListener('load', runFullWidthLayout);
   setTimeout(runFullWidthLayout, 150);
 })();</script>
-<style id="axSingleWelcomeCleanV5">
+
+
+<style id="axFinalSingleCardNoOverflow">
 html, body {
   width: 100%;
   max-width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
   margin: 0;
   box-sizing: border-box;
 }
@@ -2349,25 +2351,31 @@ html, body {
   box-sizing: inherit;
 }
 
-/* Hide extra/duplicate welcome banners or second copies so only 1 welcome message shows */
-[data-ax-duplicate-welcome="1"],
-#axSingleWelcomeMessage ~ #axSingleWelcomeMessage {
+/* Prevent any offscreen/right-edge element from extending horizontal width */
+body > div:not(#root):not(#app) {
+  max-width: 100vw;
+}
+
+/* Keep brand label on one single line in header */
+header span, header a, nav span, nav a, [class*="header" i] span {
+  white-space: nowrap;
+}
+
+/* Show only ONE welcome card in chat */
+#chatContainer #axSingleWelcomeMessage ~ #axSingleWelcomeMessage,
+[data-ax-hide-dup="1"] {
   display: none !important;
 }
 
-/* Prevent overlapping containers on mobile */
 #chatContainer {
-  position: relative;
   width: 100%;
   max-width: 100%;
   overflow-y: auto;
-  overflow-x: clip;
-  padding: 12px 12px 108px 12px;
-  z-index: 1;
+  overflow-x: hidden;
+  padding: 10px 12px 104px 12px;
 }
 
 #axSingleWelcomeMessage {
-  position: relative;
   width: 100%;
   max-width: 100%;
   background: linear-gradient(145deg, rgba(10, 15, 29, 0.96), rgba(16, 33, 66, 0.92));
@@ -2377,21 +2385,11 @@ html, body {
   padding: 14px 16px;
   margin: 8px 0 14px 0;
   color: #f8fafc;
-  line-height: 1.72;
+  line-height: 1.7;
   overflow-wrap: break-word;
   word-break: normal;
-  z-index: 2;
 }
 
-/* Top bar clean spacing */
-header, nav, [class*="header" i], [class*="topbar" i] {
-  position: relative;
-  width: 100%;
-  max-width: 100%;
-  z-index: 20;
-}
-
-/* Composer bar: Send far-left (arrow pointing left), input middle, mic + camera/image tools preserved */
 .ax-composer-bar {
   position: fixed;
   left: 0;
@@ -2438,39 +2436,32 @@ header, nav, [class*="header" i], [class*="topbar" i] {
   flex: 0 0 auto;
 }
 </style>
-<script id="axSingleWelcomeCleanScriptV5">(function() {
-  function enforceSingleWelcomeAndNoOverlap() {
-    // 1. Keep top brand card strictly for identity without repeating welcome body
+<script id="axFinalSingleCardScript">(function() {
+  function runFinalSingleCard() {
     var topW = document.getElementById('welcomeText');
     if (topW) {
       topW.textContent = 'ATHEER XAI | أثير — Intelligence Beyond Limits';
+      topW.style.whiteSpace = 'nowrap';
     }
 
-    // 2. Remove any duplicate native welcome blocks inside chat or main area
-    var chat = document.getElementById('chatContainer');
-    var allWelcomes = Array.prototype.slice.call(document.querySelectorAll('#axSingleWelcomeMessage, [class*="welcome-msg" i], [class*="welcome-card" i]'));
-    var keptOne = false;
-    allWelcomes.forEach(function(el) {
-      if (el.id === 'welcomeText') return;
-      if (!keptOne && chat && chat.contains(el)) {
-        keptOne = true;
-        el.removeAttribute('data-ax-duplicate-welcome');
-      } else if (!keptOne && el.id === 'axSingleWelcomeMessage') {
-        keptOne = true;
-      } else {
-        el.setAttribute('data-ax-duplicate-welcome', '1');
-        if (el.id === 'axSingleWelcomeMessage' || el.getAttribute('data-ax-duplicate-welcome') === '1') {
-          el.remove();
-        }
+    // Hide any element extending outside right viewport edge
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    Array.prototype.slice.call(document.querySelectorAll('body *')).forEach(function(el) {
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      var rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.left >= vw - 4) {
+        el.setAttribute('data-ax-hide-dup', '1');
       }
     });
 
+    // Keep ONLY ONE welcome message inside chat
+    var chat = document.getElementById('chatContainer');
     if (chat) {
-      var hasUserMsg = chat.querySelector('[data-role="user"], .user-message, .msg-user');
-      var existing = chat.querySelectorAll('#axSingleWelcomeMessage');
-      if (hasUserMsg) {
-        existing.forEach(function(c) { c.remove(); });
-      } else if (existing.length === 0) {
+      var cards = Array.prototype.slice.call(chat.querySelectorAll('#axSingleWelcomeMessage'));
+      var hasUser = chat.querySelector('[data-role="user"], .user-message, .msg-user');
+      if (hasUser) {
+        cards.forEach(function(c) { c.remove(); });
+      } else if (cards.length === 0) {
         var box = document.createElement('div');
         box.id = 'axSingleWelcomeMessage';
         box.dir = 'rtl';
@@ -2487,16 +2478,15 @@ header, nav, [class*="header" i], [class*="topbar" i] {
           '</ul>' +
           '<p style="margin:0;"><strong style="color:#fbbf24;">ATHEER XAI — Intelligence Beyond Limits.</strong><br>المستقبل يبدأ بفكرة؛ لنجعل فكرتك واقعاً عملياً.</p>';
         chat.insertBefore(box, chat.firstChild);
-      } else if (existing.length > 1) {
-        for (var i = 1; i < existing.length; i++) existing[i].remove();
+      } else if (cards.length > 1) {
+        for (var i = 1; i < cards.length; i++) cards[i].remove();
       }
     }
 
-    // 3. Keep composer layout intact with send far-left and input middle
     var inp = document.getElementById('userInput');
     if (inp) {
       var bar = inp.closest('form') || inp.parentElement;
-      if (bar && !bar.getAttribute('data-ax-bar-v5')) {
+      if (bar && !bar.getAttribute('data-ax-bar-final')) {
         bar.classList.add('ax-composer-bar');
         var btns = Array.prototype.slice.call(bar.querySelectorAll('button'));
         if (btns.length > 0) {
@@ -2508,18 +2498,18 @@ header, nav, [class*="header" i], [class*="topbar" i] {
           tools.className = 'ax-extra-tools';
           btns.forEach(function(b) { if (b !== sendBtn) tools.appendChild(b); });
           if (tools.children.length > 0) bar.appendChild(tools);
-          bar.setAttribute('data-ax-bar-v5', '1');
+          bar.setAttribute('data-ax-bar-final', '1');
         }
       }
     }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enforceSingleWelcomeAndNoOverlap);
+    document.addEventListener('DOMContentLoaded', runFinalSingleCard);
   } else {
-    enforceSingleWelcomeAndNoOverlap();
+    runFinalSingleCard();
   }
-  setTimeout(enforceSingleWelcomeAndNoOverlap, 150);
+  setTimeout(runFinalSingleCard, 150);
 })();</script>
 </body>
 </html>
