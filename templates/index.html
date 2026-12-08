@@ -2545,7 +2545,9 @@ a[class*="lang" i],
 
 
 
-<style id="axUnoverlapV13">
+
+
+<style id="axRestore809V14">
 html, body {
   width: 100%;
   max-width: 100%;
@@ -2557,73 +2559,49 @@ html, body {
   box-sizing: inherit;
 }
 
-/* Prevent narrow crushed columns and overlapping blocks */
-main, #main, .main, .container, .chat-wrapper, #chatContainer,
-[class*="memory" i], [id*="memory" i],
-[class*="panel" i], [id*="panel" i] {
-  position: relative;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: hidden;
-}
-
 #chatContainer {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px 12px 116px 12px !important;
-}
-
-#chatContainer > *,
-[class*="memory" i] > *,
-[id*="memory" i] > * {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  transform: none !important;
+  gap: 12px;
+  padding: 12px 12px 112px 12px !important;
   width: 100% !important;
   max-width: 100% !important;
-  min-width: 0 !important;
-  margin-top: 6px !important;
-  margin-bottom: 8px !important;
-  overflow-wrap: break-word;
-  word-break: normal;
+  overflow-x: hidden;
 }
 
-/* Proper RTL / LTR text direction without manual reversal */
-[dir="rtl"],
-.msg-assistant,
-.assistant-message,
-.bot-message,
-.message.assistant,
-.chat-message.assistant,
+#chatContainer > * {
+  position: relative !important;
+  transform: none !important;
+  max-width: 100% !important;
+  flex-shrink: 0;
+}
+
 #axSingleWelcomeMessage {
+  width: 100% !important;
+  max-width: 100% !important;
+  background: linear-gradient(145deg, rgba(10, 15, 29, 0.96), rgba(16, 33, 66, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-right: 4px solid #38bdf8;
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #f8fafc;
+  line-height: 1.7;
   direction: rtl;
   text-align: right;
   unicode-bidi: plaintext;
-}
-
-[dir="ltr"],
-bdi[dir="ltr"],
-.msg-user[dir="ltr"],
-.user-message[dir="ltr"] {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-
-bdi[dir="ltr"] {
-  display: inline-block;
-  unicode-bidi: isolate;
 }
 
 #axSingleWelcomeMessage ~ #axSingleWelcomeMessage {
   display: none !important;
 }
 
-/* Composer bar at bottom: Send far-left (left-facing arrow), input middle, tools intact */
+bdi[dir="ltr"] {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Composer bar: Send far-left (left-facing arrow), input middle, tools intact */
 .ax-composer-bar {
   position: fixed;
   left: 0;
@@ -2666,9 +2644,7 @@ bdi[dir="ltr"] {
   flex: 0 0 auto;
 }
 </style>
-<script id="axUnoverlapScriptV13">(function() {
-  var EXACT_WELCOME_AR = "مرحبًا بك! 👋 أنا أثير XAI، مساعدك الذكي. يسعدني مساعدتك في الإجابة عن أسئلتك وتطوير أفكارك واستكشاف عالم التكنولوجيا والذكاء الاصطناعي. كيف يمكنني مساعدتك اليوم؟";
-  var EXACT_WELCOME_EN = "Welcome! 👋 I am Atheer XAI, your smart assistant. I am happy to help answer your questions, develop your ideas, and explore technology and artificial intelligence. How can I help you today?";
+<script id="axRestore809ScriptV14">(function() {
   var t = null;
 
   function wrapBdi(root) {
@@ -2700,27 +2676,8 @@ bdi[dir="ltr"] {
     });
   }
 
-  function fixLayoutOnce() {
+  function apply809() {
     var isEn = (document.documentElement.lang || "").toLowerCase().startsWith("en");
-
-    var msgSel = ".message, .msg, .chat-message, .user-message, .assistant-message, .bot-message, .msg-user, .msg-assistant";
-    Array.prototype.slice.call(document.querySelectorAll(msgSel)).forEach(function(el) {
-      var txt = (el.textContent || "").trim();
-      if (!txt) return;
-      if (/[\u0600-\u06FF]/.test(txt)) {
-        el.setAttribute("dir", "rtl");
-        el.style.direction = "rtl";
-        el.style.textAlign = "right";
-        el.style.unicodeBidi = "plaintext";
-        wrapBdi(el);
-      } else {
-        el.setAttribute("dir", "ltr");
-        el.style.direction = "ltr";
-        el.style.textAlign = "left";
-        el.style.unicodeBidi = "isolate";
-      }
-    });
-
     var chat = document.getElementById("chatContainer");
     if (chat) {
       var cards = Array.prototype.slice.call(chat.querySelectorAll("#axSingleWelcomeMessage"));
@@ -2728,28 +2685,36 @@ bdi[dir="ltr"] {
       var hasUser = chat.querySelector('[data-role="user"], .user-message, .msg-user');
       if (hasUser) {
         cards.forEach(function(c) { c.remove(); });
-      } else {
-        var box = cards[0];
-        if (!box) {
-          box = document.createElement("div");
-          box.id = "axSingleWelcomeMessage";
-          chat.insertBefore(box, chat.firstChild);
-        }
-        if (isEn) {
-          box.setAttribute("dir", "ltr");
-          box.style.direction = "ltr";
-          box.style.textAlign = "left";
-          box.style.unicodeBidi = "isolate";
-          box.textContent = EXACT_WELCOME_EN;
-        } else {
-          box.setAttribute("dir", "rtl");
-          box.style.direction = "rtl";
-          box.style.textAlign = "right";
-          box.style.unicodeBidi = "plaintext";
-          box.textContent = EXACT_WELCOME_AR;
-          wrapBdi(box);
-        }
+      } else if (cards.length === 0) {
+        var box = document.createElement("div");
+        box.id = "axSingleWelcomeMessage";
+        box.dir = isEn ? "ltr" : "rtl";
+        box.innerHTML = isEn
+          ? '<h3 style="color:#fbbf24;margin:0 0 8px 0;">Welcome to <bdi dir="ltr">ATHEER XAI</bdi> | أثير 🚀</h3>' +
+            '<p style="margin:0 0 8px 0;"><strong>أثير</strong> is your smart technical assistant in innovation and digital engineering, designed to be your partner in thinking and turning ideas into practical solutions.</p>' +
+            '<p style="margin:0 0 6px 0;"><strong style="color:#7dd3fc;">Key Technical Fields:</strong></p>' +
+            '<ul style="margin:4px 0 10px 0;padding-inline-start:20px;">' +
+              '<li>Artificial Intelligence & Machine Learning</li>' +
+              '<li>Programming & Software Engineering</li>' +
+              '<li>Robotics & Smart Technologies</li>' +
+              '<li>Space Science & Future Technology</li>' +
+              '<li>Cybersecurity & Digital Protection</li>' +
+            '</ul>' +
+            '<p style="margin:0;"><strong style="color:#fbbf24;"><bdi dir="ltr">ATHEER XAI</bdi> — Intelligence Beyond Limits.</strong><br>The future starts with an idea; let us make your idea a practical reality.</p>'
+          : '<h3 style="color:#fbbf24;margin:0 0 8px 0;">مرحباً بك في <bdi dir="ltr">ATHEER XAI</bdi> | أثير 🚀</h3>' +
+            '<p style="margin:0 0 8px 0;"><strong>أثير</strong> هو مساعدك الذكي التقني في عالم الابتكار والهندسة الرقمية، صُمّم ليكون شريكك في التفكير وتحويل الأفكار إلى حلول عملية.</p>' +
+            '<p style="margin:0 0 6px 0;"><strong style="color:#7dd3fc;">المجالات التقنية الرئيسية:</strong></p>' +
+            '<ul style="margin:4px 0 10px 0;padding-inline-start:20px;">' +
+              '<li><strong>الذكاء الاصطناعي والتعلم الآلي</strong></li>' +
+              '<li><strong>البرمجة وهندسة البرمجيات</strong></li>' +
+              '<li><strong>الروبوتات والتقنيات الذكية</strong></li>' +
+              '<li><strong>علوم الفضاء والتكنولوجيا المستقبلية</strong></li>' +
+              '<li><strong>الأمن السيبراني والحماية الرقمية</strong></li>' +
+            '</ul>' +
+            '<p style="margin:0;"><strong style="color:#fbbf24;"><bdi dir="ltr">ATHEER XAI</bdi> — Intelligence Beyond Limits.</strong><br>المستقبل يبدأ بفكرة؛ لنجعل فكرتك واقعاً عملياً.</p>';
+        chat.insertBefore(box, chat.firstChild);
       }
+      wrapBdi(chat);
     }
 
     var inp = document.getElementById("userInput");
@@ -2757,7 +2722,7 @@ bdi[dir="ltr"] {
       inp.disabled = false;
       inp.readOnly = false;
       var bar = inp.closest("form") || inp.parentElement;
-      if (bar && !bar.getAttribute("data-ax-bar-v13")) {
+      if (bar && !bar.getAttribute("data-ax-bar-v14")) {
         bar.classList.add("ax-composer-bar");
         var btns = Array.prototype.slice.call(bar.querySelectorAll("button"));
         if (btns.length > 0) {
@@ -2769,26 +2734,26 @@ bdi[dir="ltr"] {
           tools.className = "ax-extra-tools";
           btns.forEach(function(b) { if (b !== sendBtn) tools.appendChild(b); });
           if (tools.children.length > 0) bar.appendChild(tools);
-          bar.setAttribute("data-ax-bar-v13", "1");
+          bar.setAttribute("data-ax-bar-v14", "1");
         }
       }
     }
   }
 
-  function scheduleFix() {
+  function schedule() {
     if (t) clearTimeout(t);
-    t = setTimeout(fixLayoutOnce, 140);
+    t = setTimeout(apply809, 140);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", fixLayoutOnce);
+    document.addEventListener("DOMContentLoaded", apply809);
   } else {
-    fixLayoutOnce();
+    apply809();
   }
 
   var target = document.getElementById("chatContainer");
   if (target && window.MutationObserver) {
-    new MutationObserver(scheduleFix).observe(target, { childList: true });
+    new MutationObserver(schedule).observe(target, { childList: true });
   }
 })();</script>
 </body>
