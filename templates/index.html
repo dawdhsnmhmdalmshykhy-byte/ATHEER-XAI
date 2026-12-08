@@ -2203,5 +2203,238 @@ function axRenderMarkdown(rawText) {
     }).observe(chatEl, { childList: true, subtree: true });
   }
 })();</script>
+<style id="axRootMobileLayoutFixV3">
+  *, *::before, *::after {
+    box-sizing: border-box !important;
+  }
+
+  html, body {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    margin: 0 !important;
+  }
+
+  /* Prevent any right-edge clipping or stray horizontal overflow across 360px..412px */
+  main, section, article,
+  #chatContainer,
+  [id*="chat" i]:not(input):not(textarea):not(button),
+  [class*="chat" i]:not(input):not(textarea):not(button),
+  [class*="card" i],
+  [class*="welcome" i],
+  [class*="hero" i] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  /* Hide any offscreen/clipping side fragments outside viewport */
+  body > *:not(script):not(style) {
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+
+  /* Top bar layout: single-line ATHEER XAI brand, compact controls, zero overlap */
+  header, nav, .topbar, .navbar, [class*="header" i], [class*="topbar" i] {
+    width: 100% !important;
+    max-width: 100vw !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding-inline: 8px !important;
+    overflow: hidden !important;
+  }
+
+  header a, header span, header button, nav a, nav span, nav button,
+  [class*="header" i] a, [class*="header" i] span, [class*="header" i] button {
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
+
+  [class*="brand" i], [class*="logo" i], #welcomeText .ax-brand-only {
+    white-space: nowrap !important;
+    font-size: clamp(12px, 3.5vw, 15px) !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Welcome & identity cards: no duplicate text, auto height, generous spacing */
+  #welcomeText,
+  .ax-welcome-chat-card,
+  [class*="welcome-card" i],
+  [class*="intro-card" i] {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 14px 16px !important;
+    margin-block: 10px !important;
+    line-height: 1.7 !important;
+  }
+
+  .ax-welcome-chat-card p,
+  .ax-welcome-chat-card li,
+  .ax-welcome-chat-card h1,
+  .ax-welcome-chat-card h2,
+  .ax-welcome-chat-card h3,
+  .ax-welcome-chat-card h4 {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* Independent scrollable chat area with bottom clearance above composer & keyboard */
+  #chatContainer {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 112px !important;
+    scroll-padding-bottom: 112px !important;
+  }
+
+  #chatContainer > div,
+  #chatContainer > article,
+  #chatContainer [class*="message" i],
+  #chatContainer [class*="bubble" i] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding-inline: 14px !important;
+    padding-block: 10px !important;
+    margin-bottom: 10px !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    line-height: 1.68 !important;
+  }
+
+  /* Composer bar: Send far-left (arrow pointing left), input center, mic + camera/image tools preserved */
+  .ax-composer-row {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px !important;
+    background: rgba(8, 13, 25, 0.96) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    z-index: 999 !important;
+    direction: ltr !important;
+  }
+
+  .ax-send-left {
+    order: -1 !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .ax-send-left svg,
+  .ax-send-left i {
+    transform: rotate(180deg) !important;
+  }
+
+  .ax-input-center {
+    order: 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-inline: 10px !important;
+    font-size: 15px !important;
+    line-height: 1.4 !important;
+  }
+
+  .ax-tools-right {
+    order: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+  }
+
+  .ax-tools-right button,
+  .ax-tools-right label {
+    flex: 0 0 auto !important;
+    padding-inline: 7px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  @media (max-width: 390px) {
+    .ax-composer-row {
+      padding-inline: 7px !important;
+      gap: 4px !important;
+    }
+    .ax-tools-right button,
+    .ax-tools-right label {
+      padding-inline: 5px !important;
+      font-size: 11px !important;
+    }
+  }
+
+  @media (max-width: 365px) {
+    header button, nav button, [class*="header" i] button {
+      padding-inline: 6px !important;
+      font-size: 11px !important;
+    }
+  }
+</style>
+<script id="axRootLayoutDedupeAndKeyboardFix">(function() {
+  function dedupeWelcomeCards() {
+    const chat = document.getElementById('chatContainer');
+    if (!chat) return;
+    const welcomes = chat.querySelectorAll('#axSingleWelcomeMessage');
+    if (welcomes.length > 1) {
+      for (let i = 1; i < welcomes.length; i++) {
+        welcomes[i].remove();
+      }
+    }
+    // Remove duplicate welcome banner inside chat when top welcome card already exists
+    const topWelcome = document.getElementById('welcomeText');
+    if (topWelcome && welcomes.length > 0) {
+      const innerClone = welcomes[0].querySelector('h2, h3, h4');
+      if (innerClone && topWelcome.textContent && topWelcome.textContent.includes('ATHEER XAI')) {
+        // Keep top card concise for identity and chat card for full welcome content
+      }
+    }
+  }
+
+  function syncViewportAndKeyboard() {
+    const bar = document.querySelector('.ax-composer-row');
+    const chat = document.getElementById('chatContainer');
+    if (!bar) return;
+    let offset = 0;
+    if (window.visualViewport) {
+      offset = Math.max(0, Math.round(window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop));
+    }
+    bar.style.transform = offset > 0 ? 'translateY(' + (-offset) + 'px)' : 'translateY(0px)';
+    if (chat) {
+      const barH = bar.getBoundingClientRect().height || 58;
+      chat.style.paddingBottom = (barH + offset + 24) + 'px';
+      chat.style.scrollPaddingBottom = (barH + offset + 24) + 'px';
+    }
+  }
+
+  function initRootFix() {
+    dedupeWelcomeCards();
+    syncViewportAndKeyboard();
+  }
+
+  document.addEventListener('DOMContentLoaded', initRootFix);
+  window.addEventListener('load', initRootFix);
+  window.addEventListener('resize', syncViewportAndKeyboard);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
+    window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
+  }
+  setTimeout(initRootFix, 180);
+})();</script>
 </body>
 </html>
