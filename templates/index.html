@@ -110,8 +110,7 @@
                 <h2 class="brand-title text-3xl md:text-4xl font-bold">ATHEER XAI</h2>
                 <p class="text-2xl font-bold mt-1">أَثِير</p>
                 <p class="gold-text text-xs tracking-widest mt-1 mb-4">THE INTELLIGENCE OF A NEW UNIVERSE</p>
-                <p id="welcomeText" class="text-slate-200 text-base md:text-lg leading-relaxed">
-                    مرحباً! تم برمجتي وتطويري من قبل <span class="gold-text font-bold">المهندس داود حسن المشيخي</span>. كيف يمكنني مساعدتك اليوم؟
+                <p id="welcomeText" class="text-slate-200 text-base md:text-lg leading-relaxed">مرحباً بك في ATHEER XAI | أثير 🚀<br><br>أنا أثير، مساعدك الذكي في عالم التكنولوجيا والابتكار، صُمّمت لأكون شريكك في التفكير، ومساعدك في تحويل الأفكار إلى حلول وإمكانيات جديدة.<br><br>أعمل ضمن رؤية تقنية طموحة تشمل:<br><br>🧠 الذكاء الاصطناعي والتعلم الآلي.<br>💻 البرمجة وهندسة البرمجيات.<br>🤖 الروبوتات والتقنيات الذكية.<br>🌌 علوم الفضاء والتكنولوجيا المستقبلية.<br>🛡️ الأمن السيبراني والحماية الرقمية.<br><br>مهمتي ليست مجرد الإجابة عن الأسئلة، بل مساعدتك على اكتشاف المعرفة، وتطوير أفكارك، والوصول إلى حلول أكثر ذكاءً.<br><br>أنا هنا لمساعدتك في التعلم، والتحليل، والكتابة، والإبداع، واستكشاف آفاق التكنولوجيا.<br><br>ATHEER XAI<br>Intelligence Beyond Limits.<br><br>⚡ المستقبل يبدأ بفكرة... ودعنا نحول فكرتك إلى واقع.</span>. كيف يمكنني مساعدتك اليوم؟
                 </p>
             </div>
         </div>
@@ -151,9 +150,7 @@
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
             document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'English' : 'العربية';
             document.querySelectorAll('[data-ar]').forEach(el => el.innerText = el.getAttribute(`data-${currentLang}`));
-            document.getElementById('welcomeText').innerHTML = currentLang === 'ar'
-                ? 'مرحباً! تم برمجتي وتطويري من قبل <span class="gold-text font-bold">المهندس داود حسن المشيخي</span>. كيف يمكنني مساعدتك اليوم؟'
-                : 'Hello! I was programmed and developed by <span class="gold-text font-bold">Engineer Dawood Hassan Al-Mashikhi</span>. How can I assist you today?';
+            document.getElementById('welcomeText').innerHTML = `مرحباً بك في ATHEER XAI | أثير 🚀<br><br>أنا أثير، مساعدك الذكي في عالم التكنولوجيا والابتكار، صُمّمت لأكون شريكك في التفكير، ومساعدك في تحويل الأفكار إلى حلول وإمكانيات جديدة.<br><br>أعمل ضمن رؤية تقنية طموحة تشمل:<br><br>🧠 الذكاء الاصطناعي والتعلم الآلي.<br>💻 البرمجة وهندسة البرمجيات.<br>🤖 الروبوتات والتقنيات الذكية.<br>🌌 علوم الفضاء والتكنولوجيا المستقبلية.<br>🛡️ الأمن السيبراني والحماية الرقمية.<br><br>مهمتي ليست مجرد الإجابة عن الأسئلة، بل مساعدتك على اكتشاف المعرفة، وتطوير أفكارك، والوصول إلى حلول أكثر ذكاءً.<br><br>أنا هنا لمساعدتك في التعلم، والتحليل، والكتابة، والإبداع، واستكشاف آفاق التكنولوجيا.<br><br>ATHEER XAI<br>Intelligence Beyond Limits.<br><br>⚡ المستقبل يبدأ بفكرة... ودعنا نحول فكرتك إلى واقع.`;
             document.getElementById('userInput').placeholder = currentLang === 'ar'
                 ? 'اكتب رسالتك أو اطلب توليد صورة...'
                 : 'Type your message or ask to generate an image...';
@@ -1938,5 +1935,8 @@ function v2StepUndo() {
 
 <!-- ATHEER_EDGE_SAFE_V1 -->
 <style>#chatContainer .msg,#chatContainer [class*='message'],#chatContainer [class*='bubble']{padding-inline:14px !important;overflow-wrap:anywhere !important;word-break:break-word !important;min-width:0 !important}</style>
+
+<!-- ATHEER_WELCOME_NEW_CHAT_ONLY -->
+<script id='axWelcomeNewChatGuard'>(function(){const OFFICIAL_HTML=`مرحباً بك في ATHEER XAI | أثير 🚀<br><br>أنا أثير، مساعدك الذكي في عالم التكنولوجيا والابتكار، صُمّمت لأكون شريكك في التفكير، ومساعدك في تحويل الأفكار إلى حلول وإمكانيات جديدة.<br><br>أعمل ضمن رؤية تقنية طموحة تشمل:<br><br>🧠 الذكاء الاصطناعي والتعلم الآلي.<br>💻 البرمجة وهندسة البرمجيات.<br>🤖 الروبوتات والتقنيات الذكية.<br>🌌 علوم الفضاء والتكنولوجيا المستقبلية.<br>🛡️ الأمن السيبراني والحماية الرقمية.<br><br>مهمتي ليست مجرد الإجابة عن الأسئلة، بل مساعدتك على اكتشاف المعرفة، وتطوير أفكارك، والوصول إلى حلول أكثر ذكاءً.<br><br>أنا هنا لمساعدتك في التعلم، والتحليل، والكتابة، والإبداع، واستكشاف آفاق التكنولوجيا.<br><br>ATHEER XAI<br>Intelligence Beyond Limits.<br><br>⚡ المستقبل يبدأ بفكرة... ودعنا نحول فكرتك إلى واقع.`;function applyOfficialWelcome(){const el=document.getElementById('welcomeText');if(el){el.innerHTML=OFFICIAL_HTML;el.style.whiteSpace='normal';}}document.addEventListener('DOMContentLoaded',applyOfficialWelcome);setTimeout(applyOfficialWelcome,120);})();</script>
 </body>
 </html>
