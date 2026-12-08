@@ -8,6 +8,9 @@ from google import genai
 from google.genai import types
 
 app = FastAPI(title="ATHEER XAI")
+
+from whatsapp_integration import router as whatsapp_router
+app.include_router(whatsapp_router)
 templates = Jinja2Templates(directory="templates")
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
