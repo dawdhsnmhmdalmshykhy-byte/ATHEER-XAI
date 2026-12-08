@@ -260,6 +260,97 @@ async def v2_agents_list():
     }
 
 
+
+
+# === ATHEER XAI CONVERSATIONS MANAGEMENT ROUTES ===
+from fastapi import HTTPException
+
+@app.get("/api/v2/conversations")
+def v2_list_conversations(user_id: str = "default_user", q: str = ""):
+    uid = (user_id or "default_user").strip()
+    query = (q or "").strip().lower()
+    conn = _get_db() if "_get_db" in globals() else __import__("sqlite3").connect(os.getenv("ATHEER_DB_PATH", "atheer_xai.db"))
+    conn.row_factory = __import__("sqlite3").Row
+    try:
+        rows = conn.execute(
+            "SELECT id, user_id, project_id, title, summary, created_at, updated_at FROM Conversations WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
+            (uid,),
+        ).fetchall()
+        items = []
+        for r in rows:
+            item = dict(r)
+            if query:
+                hay = f"{item.get('title','')} {item.get('summary','')}".lower()
+                if query not in hay:
+                    m_match = conn.execute(
+                        "SELECT 1 FROM Messages WHERE conversation_id = ? AND user_id = ? AND LOWER(content) LIKE ? LIMIT 1",
+                        (item["id"], uid, f"%{query}%"),
+                    ).fetchone()
+                    if not m_match:
+                        continue
+            items.append(item)
+        return {"ok": True, "conversations": items}
+    finally:
+        conn.close()
+
+
+@app.get("/api/v2/conversations/{conv_id}")
+def v2_get_conversation(conv_id: str, user_id: str = "default_user"):
+    uid = (user_id or "default_user").strip()
+    conn = _get_db() if "_get_db" in globals() else __import__("sqlite3").connect(os.getenv("ATHEER_DB_PATH", "atheer_xai.db"))
+    conn.row_factory = __import__("sqlite3").Row
+    try:
+        conv = conn.execute(
+            "SELECT id, user_id, project_id, title, summary, created_at, updated_at FROM Conversations WHERE id = ? AND user_id = ?",
+            (conv_id, uid),
+        ).fetchone()
+        if not conv:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+        msgs = conn.execute(
+            "SELECT id, conversation_id, user_id, project_id, role, content, created_at FROM Messages WHERE conversation_id = ? AND user_id = ? ORDER BY id ASC",
+            (conv_id, uid),
+        ).fetchall()
+        return {"ok": True, "conversation": dict(conv), "messages": [dict(m) for m in msgs]}
+    finally:
+        conn.close()
+
+
+@app.patch("/api/v2/conversations/{conv_id}")
+async def v2_rename_conversation(conv_id: str, request: Request, user_id: str = "default_user"):
+    body = await request.json()
+    new_title = str((body or {}).get("title") or "").strip()
+    uid = str((body or {}).get("user_id") or user_id or "default_user").strip()
+    if not new_title:
+        raise HTTPException(status_code=400, detail="Title is required")
+    conn = _get_db() if "_get_db" in globals() else __import__("sqlite3").connect(os.getenv("ATHEER_DB_PATH", "atheer_xai.db"))
+    try:
+        cur = conn.execute(
+            "UPDATE Conversations SET title = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+            (new_title[:120], __import__("time").time(), conv_id, uid),
+        )
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+        return {"ok": True, "id": conv_id, "title": new_title[:120]}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/v2/conversations/{conv_id}")
+def v2_delete_conversation(conv_id: str, user_id: str = "default_user"):
+    uid = (user_id or "default_user").strip()
+    conn = _get_db() if "_get_db" in globals() else __import__("sqlite3").connect(os.getenv("ATHEER_DB_PATH", "atheer_xai.db"))
+    try:
+        conn.execute("DELETE FROM Messages WHERE conversation_id = ? AND user_id = ?", (conv_id, uid))
+        cur = conn.execute("DELETE FROM Conversations WHERE id = ? AND user_id = ?", (conv_id, uid))
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+        return {"ok": True, "deleted_id": conv_id}
+    finally:
+        conn.close()
+
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8080))
