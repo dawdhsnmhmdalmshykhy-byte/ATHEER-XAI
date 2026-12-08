@@ -75,16 +75,8 @@ async def chat_endpoint(
 
 
 @app.post("/api/generate-image")
-def _enhance_image_prompt(p: str) -> str:
-    raw = (p or '').strip()
-    low = raw.lower()
-    if ('علم اليمن' in raw) or ('علم' in raw and 'يمن' in raw) or ('yemen' in low and 'flag' in low):
-        return 'Flag of Yemen waving clearly in the sky, three horizontal stripes red top white middle black bottom, sharp high resolution photo, no people, no watermark'
-    return raw
-
 async def generate_image(prompt: str = Form(...)):
     import urllib.parse
-    _enhance_image_prompt(clean_prompt) if False else clean_prompt
     clean_prompt = (prompt or "").strip()
     if not clean_prompt:
         return JSONResponse({"error": "يرجى إدخال وصف واضح للصورة."}, status_code=400)
@@ -135,7 +127,7 @@ async def generate_image(prompt: str = Form(...)):
             try:
                 api_url = f"https://router.huggingface.co/hf-inference/models/{hf_model}"
                 headers = {"Authorization": f"Bearer {hf_key}"}
-                res = requests.post(api_url, headers=headers, json={"inputs": _enhance_image_prompt(clean_prompt)}, timeout=60)
+                res = requests.post(api_url, headers=headers, json={"inputs": clean_prompt}, timeout=60)
                 if res.status_code == 200 and res.content:
                     mime = res.headers.get("content-type", "image/jpeg").split(";")[0].strip() or "image/jpeg"
                     img_b64 = base64.b64encode(res.content).decode("utf-8")
@@ -145,7 +137,7 @@ async def generate_image(prompt: str = Form(...)):
 
     # 3) Free public image generation fallback
     try:
-        encoded_prompt = urllib.parse.quote(_enhance_image_prompt(clean_prompt)[:300])
+        encoded_prompt = urllib.parse.quote(clean_prompt[:300])
         poll_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?nologo=true"
         res = requests.get(poll_url, timeout=60)
         if res.status_code == 200 and res.content and len(res.content) > 1000:
