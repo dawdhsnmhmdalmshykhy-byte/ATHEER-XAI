@@ -641,11 +641,19 @@ def v2_get_facts_context(q: str = ""):
 def _atheer_clean_greeting_reply(user_text: str, reply_text: str) -> str:
     t = (user_text or '').strip().lower()
     greetings = ('مرحبا', 'مرحباً', 'اهلا', 'أهلا', 'اهلاً', 'أهلاً', 'السلام عليكم', 'hi', 'hello', 'hey')
-    if t in greetings or (len(t) <= 12 and any(t.startswith(g) for g in greetings)):
+    if t in greetings or (len(t) <= 14 and any(t.startswith(g) for g in greetings)):
         return (
-            'مرحباً بك في ATHEER XAI | أثير 🚀\n\n'
-            'أنا **أثير**، مساعدك الذكي في الذكاء الاصطناعي، وهندسة البرمجيات، '
-            'والروبوتات، وعلوم الفضاء، والأمن السيبراني.\n\n'
-            'كيف يمكنني مساعدتك اليوم?'
-        ).replace('?', '؟')
+            "مرحباً بك في ATHEER XAI | أثير 🚀
+
+"
+            "أنا أثير، شريكك الذكي في عالم الابتكار والهندسة الرقمية. "
+            "صُمّمت لأساعدك على تحليل الأفكار وبناء الحلول التقنية المتقدمة في مجالات "
+            "الذكاء الاصطناعي، وهندسة البرمجيات، والروبوتات، وعلوم الفضاء، والأمن السيبراني.
+
+"
+            "ATHEER XAI — Intelligence Beyond Limits.
+"
+            "ما الفكرة أو المشروع التقني الذي نبدأ به اليوم؟"
+        )
     return reply_text
+
