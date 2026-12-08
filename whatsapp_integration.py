@@ -392,7 +392,6 @@ async def whatsapp_webhook_receive(
                 else:
                     save_wa_turn(wa_id, "user", user_text)
                     
-cd ~/ATHEER-XAI
 cat <<'EOF' > whatsapp_integration.py
 import hashlib, hmac, json, os, sqlite3, time
 from typing import Any, Dict, List, Optional
@@ -526,7 +525,6 @@ def ask_gemini(wa_id: str, text: str, media_bytes: Optional[bytes] = None, media
     client = getattr(main_app, "client", None)
     hist = "\n".join([f"{x['role']}: {x['content']}" for x in get_hist(wa_id, 6)])
     prompt = f"أنت ATHEER XAI (أثير) المطوّر بواسطة المهندس داود حسن المشيخي. أجب بنفس لغة المستخدم (عربي/إنجليزي) مع
-cd ~/ATHEER-XAI
 cat <<'EOF' > whatsapp_integration.py
 import hashlib, hmac, json, os, sqlite3, time
 from typing import Any, Dict, List, Optional
