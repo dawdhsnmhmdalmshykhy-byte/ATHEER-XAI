@@ -2543,7 +2543,9 @@ a[class*="lang" i],
 
 
 
-<style id="axNoOverlapV12">
+
+
+<style id="axUnoverlapV13">
 html, body {
   width: 100%;
   max-width: 100%;
@@ -2555,30 +2557,43 @@ html, body {
   box-sizing: inherit;
 }
 
-/* Prevent overlapping cards, banners, and messages in vertical flow */
-main, #main, .main, .container, .chat-wrapper, #chatContainer, .messages, #messages {
+/* Prevent narrow crushed columns and overlapping blocks */
+main, #main, .main, .container, .chat-wrapper, #chatContainer,
+[class*="memory" i], [id*="memory" i],
+[class*="panel" i], [id*="panel" i] {
   position: relative;
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   overflow-x: hidden;
 }
 
+#chatContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 116px 12px !important;
+}
+
 #chatContainer > *,
-.messages > *,
-#messages > * {
+[class*="memory" i] > *,
+[id*="memory" i] > * {
   position: relative !important;
   top: auto !important;
   left: auto !important;
   right: auto !important;
   bottom: auto !important;
   transform: none !important;
+  width: 100% !important;
   max-width: 100% !important;
-  margin-top: 8px !important;
-  margin-bottom: 10px !important;
-  clear: both;
+  min-width: 0 !important;
+  margin-top: 6px !important;
+  margin-bottom: 8px !important;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
-/* Keep Arabic & English directions clean and bdi intact */
+/* Proper RTL / LTR text direction without manual reversal */
 [dir="rtl"],
 .msg-assistant,
 .assistant-message,
@@ -2608,10 +2623,7 @@ bdi[dir="ltr"] {
   display: none !important;
 }
 
-/* Bottom composer bar separated cleanly with bottom padding on container */
-#chatContainer {
-  padding-bottom: 112px !important;
-}
+/* Composer bar at bottom: Send far-left (left-facing arrow), input middle, tools intact */
 .ax-composer-bar {
   position: fixed;
   left: 0;
@@ -2654,7 +2666,7 @@ bdi[dir="ltr"] {
   flex: 0 0 auto;
 }
 </style>
-<script id="axNoOverlapScriptV12">(function() {
+<script id="axUnoverlapScriptV13">(function() {
   var EXACT_WELCOME_AR = "مرحبًا بك! 👋 أنا أثير XAI، مساعدك الذكي. يسعدني مساعدتك في الإجابة عن أسئلتك وتطوير أفكارك واستكشاف عالم التكنولوجيا والذكاء الاصطناعي. كيف يمكنني مساعدتك اليوم؟";
   var EXACT_WELCOME_EN = "Welcome! 👋 I am Atheer XAI, your smart assistant. I am happy to help answer your questions, develop your ideas, and explore technology and artificial intelligence. How can I help you today?";
   var t = null;
@@ -2688,7 +2700,7 @@ bdi[dir="ltr"] {
     });
   }
 
-  function runLayoutFix() {
+  function fixLayoutOnce() {
     var isEn = (document.documentElement.lang || "").toLowerCase().startsWith("en");
 
     var msgSel = ".message, .msg, .chat-message, .user-message, .assistant-message, .bot-message, .msg-user, .msg-assistant";
@@ -2745,7 +2757,7 @@ bdi[dir="ltr"] {
       inp.disabled = false;
       inp.readOnly = false;
       var bar = inp.closest("form") || inp.parentElement;
-      if (bar && !bar.getAttribute("data-ax-bar-v12")) {
+      if (bar && !bar.getAttribute("data-ax-bar-v13")) {
         bar.classList.add("ax-composer-bar");
         var btns = Array.prototype.slice.call(bar.querySelectorAll("button"));
         if (btns.length > 0) {
@@ -2757,26 +2769,26 @@ bdi[dir="ltr"] {
           tools.className = "ax-extra-tools";
           btns.forEach(function(b) { if (b !== sendBtn) tools.appendChild(b); });
           if (tools.children.length > 0) bar.appendChild(tools);
-          bar.setAttribute("data-ax-bar-v12", "1");
+          bar.setAttribute("data-ax-bar-v13", "1");
         }
       }
     }
   }
 
-  function debouncedRun() {
+  function scheduleFix() {
     if (t) clearTimeout(t);
-    t = setTimeout(runLayoutFix, 140);
+    t = setTimeout(fixLayoutOnce, 140);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runLayoutFix);
+    document.addEventListener("DOMContentLoaded", fixLayoutOnce);
   } else {
-    runLayoutFix();
+    fixLayoutOnce();
   }
 
   var target = document.getElementById("chatContainer");
   if (target && window.MutationObserver) {
-    new MutationObserver(debouncedRun).observe(target, { childList: true });
+    new MutationObserver(scheduleFix).observe(target, { childList: true });
   }
 })();</script>
 </body>
