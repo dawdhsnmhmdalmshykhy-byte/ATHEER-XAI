@@ -1938,358 +1938,65 @@ function v2StepUndo() {
 
 <!-- ATHEER_WELCOME_NEW_CHAT_ONLY -->
 <script id='axWelcomeNewChatGuard'>(function(){const OFFICIAL_HTML=`مرحباً بك في ATHEER XAI | أثير 🚀<br><br>أنا أثير، مساعدك الذكي في عالم التكنولوجيا والابتكار، صُمّمت لأكون شريكك في التفكير، ومساعدك في تحويل الأفكار إلى حلول وإمكانيات جديدة.<br><br>أعمل ضمن رؤية تقنية طموحة تشمل:<br><br>🧠 الذكاء الاصطناعي والتعلم الآلي.<br>💻 البرمجة وهندسة البرمجيات.<br>🤖 الروبوتات والتقنيات الذكية.<br>🌌 علوم الفضاء والتكنولوجيا المستقبلية.<br>🛡️ الأمن السيبراني والحماية الرقمية.<br><br>مهمتي ليست مجرد الإجابة عن الأسئلة، بل مساعدتك على اكتشاف المعرفة، وتطوير أفكارك، والوصول إلى حلول أكثر ذكاءً.<br><br>أنا هنا لمساعدتك في التعلم، والتحليل، والكتابة، والإبداع، واستكشاف آفاق التكنولوجيا.<br><br>ATHEER XAI<br>Intelligence Beyond Limits.<br><br>⚡ المستقبل يبدأ بفكرة... ودعنا نحول فكرتك إلى واقع.`;function applyOfficialWelcome(){const el=document.getElementById('welcomeText');if(el){el.innerHTML=OFFICIAL_HTML;el.style.whiteSpace='normal';}}document.addEventListener('DOMContentLoaded',applyOfficialWelcome);setTimeout(applyOfficialWelcome,120);})();</script>
-<style id="axUnifiedMobileAndComposerStyle">
-  html, body {
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
-  }
 
-  /* Chat viewport & message safety across 360px and 390px screens */
-  #chatContainer,
-  [id*="chat" i]:not(input):not(button),
-  [class*="chat" i]:not(input):not(button) {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    overflow-x: hidden !important;
-  }
 
-  #chatContainer > div,
-  #chatContainer article,
-  #chatContainer .message,
-  #chatContainer [class*="msg" i],
-  #chatContainer [class*="bubble" i] {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    padding-inline: 14px !important;
-    padding-block: 10px !important;
-    margin-bottom: 10px !important;
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-    line-height: 1.65 !important;
-    font-size: clamp(14px, 3.8vw, 16px) !important;
-  }
 
-  .ax-dir-rtl {
-    direction: rtl !important;
-    text-align: right !important;
-  }
 
-  .ax-dir-ltr {
-    direction: ltr !important;
-    text-align: left !important;
-  }
 
-  /* ATHEER XAI Black, Blue & Gold identity inside welcome & rendered markdown */
-  .ax-welcome-chat-card {
-    background: linear-gradient(145deg, rgba(10, 15, 29, 0.96), rgba(16, 33, 66, 0.92)) !important;
-    border: 1px solid rgba(212, 175, 55, 0.45) !important;
-    border-right: 4px solid #38bdf8 !important;
-    border-radius: 14px !important;
-    padding: 14px 16px !important;
-    margin: 10px 0 14px 0 !important;
-    color: #f8fafc !important;
-    box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45) !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  .ax-md-h2, .ax-md-h3, .ax-md-h4 {
-    color: #fbbf24 !important;
-    margin: 2px 0 8px 0 !important;
-    font-weight: 700 !important;
-    line-height: 1.4 !important;
-  }
-
-  .ax-md-bold {
-    color: #7dd3fc !important;
-    font-weight: 700 !important;
-  }
-
-  .ax-md-p {
-    margin: 0 0 8px 0 !important;
-    line-height: 1.65 !important;
-  }
-
-  .ax-md-ul {
-    margin: 4px 0 10px 0 !important;
-    padding-inline-start: 20px !important;
-  }
-
-  .ax-md-li {
-    margin-bottom: 5px !important;
-    line-height: 1.55 !important;
-  }
-
-  /* Composer layout: Send button far-left, input center, mic & image generation tools intact */
-  .ax-composer-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    direction: ltr !important;
-  }
-
-  .ax-send-left {
-    order: -1 !important;
-    flex: 0 0 auto !important;
-  }
-
-  .ax-send-left svg,
-  .ax-send-left i {
-    transform: rotate(180deg) !important;
-  }
-
-  .ax-input-center {
-    order: 0 !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    width: 100% !important;
-  }
-
-  .ax-tools-right {
-    order: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    flex: 0 0 auto !important;
-  }
-
-  @media (max-width: 395px) {
-    #chatContainer > div,
-    #chatContainer article,
-    .ax-welcome-chat-card {
-      padding-inline: 12px !important;
-      font-size: 14px !important;
-    }
-    .ax-composer-row {
-      gap: 6px !important;
-    }
-  }
-</style>
-
-<script id="axUnifiedRuntimePatch">(function() {
-function axRenderMarkdown(rawText) {
-  if (!rawText) return '';
-  let text = String(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  // Strip stray leading/trailing asterisk emphasis artifacts while keeping clean bold/headings/lists
-  text = text.replace(/^###\s+(.*)$/gm, '<h4 class="ax-md-h4">$1</h4>');
-  text = text.replace(/^##\s+(.*)$/gm, '<h3 class="ax-md-h3">$1</h3>');
-  text = text.replace(/^#\s+(.*)$/gm, '<h2 class="ax-md-h2">$1</h2>');
-  text = text.replace(/\*\*([^*]+?)\*\*/g, '<strong class="ax-md-bold">$1</strong>');
-  text = text.replace(/__([^_]+?)__/g, '<strong class="ax-md-bold">$1</strong>');
-  text = text.replace(/(?<!\S)\*([^\n*]+?)\*(?!\S)/g, '$1');
-  text = text.replace(/^[\*\-]\s+(.*)$/gm, '<li class="ax-md-li">$1</li>');
-  text = text.replace(/(<li class="ax-md-li">.*?<\/li>(?:\n<li class="ax-md-li">.*?<\/li>)*)/gs, '<ul class="ax-md-ul">$1</ul>');
-  text = text.replace(/\n{2,}/g, '</p><p class="ax-md-p">');
-  text = text.replace(/\n/g, '<br>');
-  if (!text.startsWith('<h') && !text.startsWith('<ul') && !text.startsWith('<p')) {
-    text = '<p class="ax-md-p">' + text + '</p>';
-  }
-  text = text.replace(/<p class="ax-md-p">\s*<\/p>/g, '');
-  text = text.replace(/\*+/g, '');
-  return text;
-}
-  const WELCOME_MD = '### مرحباً بك في ATHEER XAI | أثير 🚀\n\n**أثير** هو مساعدك الذكي التقني في عالم الابتكار والهندسة الرقمية، صُمّم ليكون شريكك في التفكير وتحويل الأفكار إلى حلول عملية.\n\n**المجالات التقنية الرئيسية:**\n* **الذكاء الاصطناعي والتعلم الآلي**\n* **البرمجة وهندسة البرمجيات**\n* **الروبوتات والتقنيات الذكية**\n* **علوم الفضاء والتكنولوجيا المستقبلية**\n* **الأمن السيبراني والحماية الرقمية**\n\n**ATHEER XAI — Intelligence Beyond Limits.**\nالمستقبل يبدأ بفكرة؛ لنجعل فكرتك واقعاً عملياً.';
-
-  function applyTextDirectionByContent(el) {
-    if (!el) return;
-    const raw = (el.innerText || el.textContent || '').trim();
-    if (!raw) return;
-    const hasArabic = /[\u0600-\u06FF]/.test(raw);
-    el.classList.remove('ax-dir-rtl', 'ax-dir-ltr');
-    if (hasArabic) {
-      el.dir = 'rtl';
-      el.classList.add('ax-dir-rtl');
-    } else {
-      el.dir = 'ltr';
-      el.classList.add('ax-dir-ltr');
-    }
-  }
-
-  function renderOnceWelcomeInChat() {
-    const chat = document.getElementById('chatContainer');
-    if (!chat) return;
-    if (document.getElementById('axSingleWelcomeMessage')) return;
-    const hasUserMsg = chat.querySelector('[data-role="user"], .user-message, .msg-user');
-    if (hasUserMsg) return;
-    const box = document.createElement('div');
-    box.id = 'axSingleWelcomeMessage';
-    box.className = 'ax-welcome-chat-card ax-dir-rtl';
-    box.dir = 'rtl';
-    box.innerHTML = axRenderMarkdown(WELCOME_MD);
-    chat.prepend(box);
-  }
-
-  function formatChatMessagesAndMarkdown() {
-    const chat = document.getElementById('chatContainer');
-    if (!chat) return;
-    const nodes = chat.querySelectorAll('div, p, article, li');
-    nodes.forEach(node => {
-      if (node.id === 'chatContainer' || node.id === 'axSingleWelcomeMessage') return;
-      if (node.closest('#axSingleWelcomeMessage') || node.closest('button')) return;
-      if (node.dataset.axMdFormatted === '1') {
-        applyTextDirectionByContent(node);
-        return;
-      }
-      // Format leaf-like text containers without nested message containers
-      if (node.children.length === 0 || (node.children.length === 1 && node.children[0].tagName === 'BR')) {
-        const txt = (node.textContent || '').trim();
-        if (txt && (txt.includes('**') || txt.includes('##') || /^[*\-]\s+/m.test(txt))) {
-          node.innerHTML = axRenderMarkdown(txt);
-          node.dataset.axMdFormatted = '1';
-        }
-        applyTextDirectionByContent(node);
-      }
-    });
-  }
-
-  function wireComposerLayout() {
-    const input = document.getElementById('userInput');
-    if (!input) return;
-    input.dir = 'rtl';
-    input.style.textAlign = 'right';
-    input.classList.add('ax-input-center');
-
-    const parentBar = input.closest('form') || input.parentElement;
-    if (!parentBar || parentBar.dataset.axComposerWired === '1') return;
-    parentBar.classList.add('ax-composer-row');
-
-    const buttons = Array.from(parentBar.querySelectorAll('button'));
-    if (buttons.length > 0) {
-      // Identify send button by type="submit", id/aria/title containing send/إرسال, or last primary action button
-      let sendBtn = buttons.find(b =>
-        b.type === 'submit' ||
-        /send|إرسال|ارسال/i.test((b.id || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || ''))
-      ) || buttons[buttons.length - 1];
-
-      if (sendBtn) {
-        sendBtn.classList.add('ax-send-left');
-      }
-
-      const toolsWrap = document.createElement('div');
-      toolsWrap.className = 'ax-tools-right';
-      buttons.forEach(b => {
-        if (b !== sendBtn) {
-          toolsWrap.appendChild(b);
-        }
-      });
-      if (toolsWrap.children.length > 0) {
-        parentBar.appendChild(toolsWrap);
-      }
-      parentBar.dataset.axComposerWired = '1';
-    }
-  }
-
-  function runAllPatches() {
-    renderOnceWelcomeInChat();
-    formatChatMessagesAndMarkdown();
-    wireComposerLayout();
-  }
-
-  document.addEventListener('DOMContentLoaded', runAllPatches);
-  window.addEventListener('load', runAllPatches);
-  setTimeout(runAllPatches, 150);
-
-  const chatEl = document.getElementById('chatContainer');
-  if (chatEl) {
-    new MutationObserver(() => {
-      setTimeout(() => {
-        formatChatMessagesAndMarkdown();
-        wireComposerLayout();
-      }, 30);
-    }).observe(chatEl, { childList: true, subtree: true });
-  }
-})();</script>
-<style id="axRootMobileLayoutFixV3">
+<style id="axCleanSingleWelcomeLayout">
   *, *::before, *::after {
     box-sizing: border-box !important;
   }
 
   html, body {
     width: 100% !important;
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
     margin: 0 !important;
   }
 
-  /* Prevent any right-edge clipping or stray horizontal overflow across 360px..412px */
-  main, section, article,
-  #chatContainer,
-  [id*="chat" i]:not(input):not(textarea):not(button),
-  [class*="chat" i]:not(input):not(textarea):not(button),
-  [class*="card" i],
-  [class*="welcome" i],
-  [class*="hero" i] {
+  /* Keep any stray off-screen/overflowing elements clipped inside viewport */
+  main, section, article, #chatContainer,
+  [class*="card" i], [class*="welcome" i], [class*="hero" i] {
     max-width: 100% !important;
     min-width: 0 !important;
-  }
-
-  /* Hide any offscreen/clipping side fragments outside viewport */
-  body > *:not(script):not(style) {
-    max-width: 100vw !important;
     overflow-x: clip !important;
   }
 
-  /* Top bar layout: single-line ATHEER XAI brand, compact controls, zero overlap */
-  header, nav, .topbar, .navbar, [class*="header" i], [class*="topbar" i] {
+  /* Top bar: single-line brand and compact fit on narrow screens */
+  header, nav, [class*="header" i], [class*="topbar" i] {
     width: 100% !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 6px !important;
-    padding-inline: 8px !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    padding-inline: 6px !important;
     overflow: hidden !important;
   }
 
-  header a, header span, header button, nav a, nav span, nav button,
-  [class*="header" i] a, [class*="header" i] span, [class*="header" i] button {
+  header span, header a, header button,
+  [class*="header" i] span, [class*="header" i] a, [class*="header" i] button {
     min-width: 0 !important;
-    flex-shrink: 1 !important;
-  }
-
-  [class*="brand" i], [class*="logo" i], #welcomeText .ax-brand-only {
-    white-space: nowrap !important;
-    font-size: clamp(12px, 3.5vw, 15px) !important;
-    line-height: 1.2 !important;
-  }
-
-  /* Welcome & identity cards: no duplicate text, auto height, generous spacing */
-  #welcomeText,
-  .ax-welcome-chat-card,
-  [class*="welcome-card" i],
-  [class*="intro-card" i] {
-    width: 100% !important;
     max-width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    padding: 14px 16px !important;
-    margin-block: 10px !important;
-    line-height: 1.7 !important;
   }
 
-  .ax-welcome-chat-card p,
-  .ax-welcome-chat-card li,
-  .ax-welcome-chat-card h1,
-  .ax-welcome-chat-card h2,
-  .ax-welcome-chat-card h3,
-  .ax-welcome-chat-card h4 {
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-    margin-bottom: 8px !important;
+  [class*="brand" i], [class*="logo" i] {
+    white-space: nowrap !important;
+    font-size: clamp(12px, 3.3vw, 15px) !important;
   }
 
-  /* Independent scrollable chat area with bottom clearance above composer & keyboard */
+  /* Hide extra duplicate welcome blocks inside chat so only one clean welcome appears */
+  #chatContainer #axSingleWelcomeMessage ~ #axSingleWelcomeMessage {
+    display: none !important;
+  }
+
+  /* Chat scroll & bottom clearance above composer bar */
   #chatContainer {
     overflow-y: auto !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    padding-bottom: 112px !important;
-    scroll-padding-bottom: 112px !important;
+    overflow-x: clip !important;
+    padding-bottom: 105px !important;
   }
 
   #chatContainer > div,
@@ -2297,29 +2004,25 @@ function axRenderMarkdown(rawText) {
   #chatContainer [class*="message" i],
   #chatContainer [class*="bubble" i] {
     max-width: 100% !important;
-    min-width: 0 !important;
-    padding-inline: 14px !important;
-    padding-block: 10px !important;
-    margin-bottom: 10px !important;
+    padding-inline: 12px !important;
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
-    line-height: 1.68 !important;
+    line-height: 1.65 !important;
   }
 
-  /* Composer bar: Send far-left (arrow pointing left), input center, mic + camera/image tools preserved */
+  /* Composer: Send button far-left (arrow pointing left), input middle, mic + camera/image tools preserved */
   .ax-composer-row {
     position: fixed !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
     width: 100% !important;
-    max-width: 100vw !important;
+    max-width: 100% !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: space-between !important;
     gap: 6px !important;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px !important;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px !important;
     background: rgba(8, 13, 25, 0.96) !important;
     border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
     z-index: 999 !important;
@@ -2328,9 +2031,9 @@ function axRenderMarkdown(rawText) {
 
   .ax-send-left {
     order: -1 !important;
-    flex: 0 0 40px !important;
-    width: 40px !important;
-    height: 40px !important;
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    height: 38px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2346,9 +2049,8 @@ function axRenderMarkdown(rawText) {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     width: 100% !important;
-    padding-inline: 10px !important;
-    font-size: 15px !important;
-    line-height: 1.4 !important;
+    padding-inline: 8px !important;
+    font-size: 14px !important;
   }
 
   .ax-tools-right {
@@ -2358,83 +2060,75 @@ function axRenderMarkdown(rawText) {
     gap: 4px !important;
     flex: 0 0 auto !important;
   }
-
-  .ax-tools-right button,
-  .ax-tools-right label {
-    flex: 0 0 auto !important;
-    padding-inline: 7px !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
-  }
-
-  @media (max-width: 390px) {
-    .ax-composer-row {
-      padding-inline: 7px !important;
-      gap: 4px !important;
-    }
-    .ax-tools-right button,
-    .ax-tools-right label {
-      padding-inline: 5px !important;
-      font-size: 11px !important;
-    }
-  }
-
-  @media (max-width: 365px) {
-    header button, nav button, [class*="header" i] button {
-      padding-inline: 6px !important;
-      font-size: 11px !important;
-    }
-  }
 </style>
-<script id="axRootLayoutDedupeAndKeyboardFix">(function() {
-  function dedupeWelcomeCards() {
-    const chat = document.getElementById('chatContainer');
-    if (!chat) return;
-    const welcomes = chat.querySelectorAll('#axSingleWelcomeMessage');
-    if (welcomes.length > 1) {
-      for (let i = 1; i < welcomes.length; i++) {
-        welcomes[i].remove();
-      }
+<script id="axCleanSingleWelcomeScript">(function() {
+  function keepSingleWelcomeAndCleanEdges() {
+    // 1. Keep top welcome card strictly for brand identity
+    const topW = document.getElementById('welcomeText');
+    if (topW) {
+      topW.innerHTML = 'ATHEER XAI | أثير — Intelligence Beyond Limits';
     }
-    // Remove duplicate welcome banner inside chat when top welcome card already exists
-    const topWelcome = document.getElementById('welcomeText');
-    if (topWelcome && welcomes.length > 0) {
-      const innerClone = welcomes[0].querySelector('h2, h3, h4');
-      if (innerClone && topWelcome.textContent && topWelcome.textContent.includes('ATHEER XAI')) {
-        // Keep top card concise for identity and chat card for full welcome content
-      }
-    }
-  }
 
-  function syncViewportAndKeyboard() {
-    const bar = document.querySelector('.ax-composer-row');
+    // 2. Ensure at most ONE welcome message in chat when starting a new chat
     const chat = document.getElementById('chatContainer');
-    if (!bar) return;
-    let offset = 0;
-    if (window.visualViewport) {
-      offset = Math.max(0, Math.round(window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop));
-    }
-    bar.style.transform = offset > 0 ? 'translateY(' + (-offset) + 'px)' : 'translateY(0px)';
     if (chat) {
-      const barH = bar.getBoundingClientRect().height || 58;
-      chat.style.paddingBottom = (barH + offset + 24) + 'px';
-      chat.style.scrollPaddingBottom = (barH + offset + 24) + 'px';
+      const existing = chat.querySelectorAll('#axSingleWelcomeMessage');
+      if (existing.length > 1) {
+        for (let i = 1; i < existing.length; i++) existing[i].remove();
+      }
+      const hasUserMsg = chat.querySelector('[data-role="user"], .user-message, .msg-user');
+      if (!hasUserMsg && existing.length === 0) {
+        const card = document.createElement('div');
+        card.id = 'axSingleWelcomeMessage';
+        card.dir = 'rtl';
+        card.style.cssText = 'background:linear-gradient(145deg,rgba(10,15,29,.96),rgba(16,33,66,.92));border:1px solid rgba(212,175,55,.45);border-right:4px solid #38bdf8;border-radius:14px;padding:14px 16px;margin:10px 0 14px 0;color:#f8fafc;line-height:1.7;';
+        card.innerHTML =
+          '<h3 style="color:#fbbf24;margin:0 0 8px 0;">مرحباً بك في ATHEER XAI | أثير 🚀</h3>' +
+          '<p style="margin:0 0 8px 0;"><strong style="color:#7dd3fc;">أثير</strong> هو مساعدك الذكي التقني في عالم الابتكار والهندسة الرقمية، صُمّم ليكون شريكك في التفكير وتحويل الأفكار إلى حلول عملية.</p>' +
+          '<p style="margin:0 0 6px 0;"><strong style="color:#7dd3fc;">المجالات التقنية الرئيسية:</strong></p>' +
+          '<ul style="margin:4px 0 10px 0;padding-inline-start:20px;">' +
+            '<li><strong>الذكاء الاصطناعي والتعلم الآلي</strong></li>' +
+            '<li><strong>البرمجة وهندسة البرمجيات</strong></li>' +
+            '<li><strong>الروبوتات والتقنيات الذكية</strong></li>' +
+            '<li><strong>علوم الفضاء والتكنولوجيا المستقبلية</strong></li>' +
+            '<li><strong>الأمن السيبراني والحماية الرقمية</strong></li>' +
+          '</ul>' +
+          '<p style="margin:0;"><strong style="color:#fbbf24;">ATHEER XAI — Intelligence Beyond Limits.</strong><br>المستقبل يبدأ بفكرة؛ لنجعل فكرتك واقعاً عملياً.</p>';
+        chat.prepend(card);
+      } else if (hasUserMsg && existing.length > 0) {
+        existing.forEach(el => el.remove());
+      }
+    }
+
+    // 3. Keep composer layout intact without hiding mic/camera/image/send
+    const inp = document.getElementById('userInput');
+    if (inp) {
+      inp.dir = 'rtl';
+      inp.style.textAlign = 'right';
+      inp.classList.add('ax-input-center');
+      const bar = inp.closest('form') || inp.parentElement;
+      if (bar && !bar.dataset.axCleanBar) {
+        bar.classList.add('ax-composer-row');
+        const btns = Array.from(bar.querySelectorAll('button'));
+        if (btns.length > 0) {
+          const sendBtn = btns.find(b =>
+            b.type === 'submit' ||
+            /send|إرسال|ارسال/i.test((b.id || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || ''))
+          ) || btns[btns.length - 1];
+          if (sendBtn) sendBtn.classList.add('ax-send-left');
+          const tools = document.createElement('div');
+          tools.className = 'ax-tools-right';
+          btns.forEach(b => { if (b !== sendBtn) tools.appendChild(b); });
+          if (tools.children.length > 0) bar.appendChild(tools);
+          bar.dataset.axCleanBar = '1';
+        }
+      }
     }
   }
 
-  function initRootFix() {
-    dedupeWelcomeCards();
-    syncViewportAndKeyboard();
-  }
-
-  document.addEventListener('DOMContentLoaded', initRootFix);
-  window.addEventListener('load', initRootFix);
-  window.addEventListener('resize', syncViewportAndKeyboard);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
-    window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
-  }
-  setTimeout(initRootFix, 180);
+  document.addEventListener('DOMContentLoaded', keepSingleWelcomeAndCleanEdges);
+  window.addEventListener('load', keepSingleWelcomeAndCleanEdges);
+  setTimeout(keepSingleWelcomeAndCleanEdges, 150);
 })();</script>
 </body>
 </html>
