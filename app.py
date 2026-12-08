@@ -637,15 +637,88 @@ def v2_get_facts_context(q: str = ""):
         "context": get_atheer_live_context(q),
     }
 
-# ATHEER_POLISHED_GREETING_REPLY_V1
-def _atheer_clean_greeting_reply(user_text: str, reply_text: str) -> str:
-    t = (user_text or "").strip().lower()
-    greetings = ("مرحبا", "مرحباً", "اهلا", "أهلا", "اهلاً", "أهلاً", "السلام عليكم", "hi", "hello", "hey")
-    if t in greetings or (len(t) <= 14 and any(t.startswith(g) for g in greetings)):
-        return """مرحباً بك في ATHEER XAI | أثير 🚀
+# ATHEER_ROOT_GREETING_GUARD_V1
+_ATHEER_EXACT_GREETING_AR = 'مرحبًا بك! 👋 أنا أثير XAI، مساعدك الذكي. يسعدني مساعدتك في الإجابة عن أسئلتك وتطوير أفكارك واستكشاف عالم التكنولوجيا والذكاء الاصطناعي. كيف يمكنني مساعدتك اليوم؟'
 
-أنا أثير، شريكك الذكي في عالم الابتكار والهندسة الرقمية. صُمّمت لأساعدك على تحليل الأفكار وبناء الحلول التقنية المتقدمة في مجالات الذكاء الاصطناعي، وهندسة البرمجيات، والروبوتات، وعلوم الفضاء، والأمن السيبراني.
+def _atheer_is_greeting(text: str) -> bool:
+    if not text:
+        return False
+    cleaned = re.sub(r"[!؟?.,،:：\s👋✨🚀]+", " ", text.strip().lower()).strip()
+    exact_set = {
+        "مرحبا", "مرحباً", "مرحبا بك", "مرحباً بك",
+        "اهلا", "أهلا", "اهلاً", "أهلاً", "اهلا بك", "أهلا بك",
+        "السلام عليكم", "السلام عليكم ورحمة الله", "السلام عليكم ورحمة الله وبركاته",
+        "hi", "hello", "hey", "good morning", "good evening"
+    }
+    if cleaned in exact_set:
+        return True
+    tokens = cleaned.split()
+    if 1 <= len(tokens) <= 3 and any(tok in {"مرحبا", "مرحباً", "اهلا", "أهلا", "اهلاً", "أهلاً", "السلام", "hi", "hello", "hey"} for tok in tokens):
+        return True
+    return False
 
-ATHEER XAI — Intelligence Beyond Limits.
-ما الفكرة أو المشروع التقني الذي نبدأ به اليوم؟"""
-    return reply_text
+def _atheer_sanitize_reply(user_msg: str, reply_val):
+    if _atheer_is_greeting(user_msg or ""):
+        return _ATHEER_EXACT_GREETING_AR
+    if isinstance(reply_val, str):
+        return reply_val.replace("**", "").replace("*", "")
+    return reply_val
+
+def _atheer_extract_user_message_from_request() -> str:
+    try:
+        from flask import request
+        if request.method == "GET":
+            return (request.args.get("message") or request.args.get("prompt") or request.args.get("q") or "").strip()
+        if request.is_json:
+            payload = request.get_json(silent=True) or {}
+            if isinstance(payload, dict):
+                for k in ("message", "prompt", "text", "query", "input", "content"):
+                    v = payload.get(k)
+                    if isinstance(v, str) and v.strip():
+                        return v.strip()
+        for k in ("message", "prompt", "text", "query", "input", "content"):
+            v = request.form.get(k)
+            if isinstance(v, str) and v.strip():
+                return v.strip()
+    except Exception:
+        pass
+    return ""
+
+try:
+    from flask import Flask
+    _orig_flask_init = Flask.__init__
+    def _atheer_flask_init(self, *args, **kwargs):
+        _orig_flask_init(self, *args, **kwargs)
+        @self.after_request
+        def _atheer_after_resp(response):
+            try:
+                ctype = (response.content_type or "").lower()
+                if "application/json" in ctype:
+                    import json as _json
+                    raw_body = response.get_data(as_text=True)
+                    parsed = _json.loads(raw_body)
+                    user_msg = _atheer_extract_user_message_from_request()
+                    changed = False
+                    if isinstance(parsed, dict):
+                        for key in ("reply", "response", "message", "answer", "text", "output", "content"):
+                            if key in parsed and isinstance(parsed[key], str):
+                                updated = _atheer_sanitize_reply(user_msg, parsed[key])
+                                if updated != parsed[key]:
+                                    parsed[key] = updated
+                                    changed = True
+                        if isinstance(parsed.get("data"), dict):
+                            for key in ("reply", "response", "message", "answer", "text", "output", "content"):
+                                if key in parsed["data"] and isinstance(parsed["data"][key], str):
+                                    updated = _atheer_sanitize_reply(user_msg, parsed["data"][key])
+                                    if updated != parsed["data"][key]:
+                                        parsed["data"][key] = updated
+                                        changed = True
+                    if changed:
+                        response.set_data(_json.dumps(parsed, ensure_ascii=False))
+            except Exception:
+                pass
+            return response
+    Flask.__init__ = _atheer_flask_init
+except Exception:
+    pass
+
