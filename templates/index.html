@@ -2541,8 +2541,11 @@ a[class*="lang" i],
 
 
 
-<style id="axResponsiveCleanV11">
+
+
+<style id="axNoOverlapV12">
 html, body {
+  width: 100%;
   max-width: 100%;
   overflow-x: hidden;
   box-sizing: border-box;
@@ -2550,10 +2553,32 @@ html, body {
 }
 *, *::before, *::after {
   box-sizing: inherit;
-  pointer-events: auto;
 }
 
-/* Keep Arabic and English directions clean without blocking clicks */
+/* Prevent overlapping cards, banners, and messages in vertical flow */
+main, #main, .main, .container, .chat-wrapper, #chatContainer, .messages, #messages {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+#chatContainer > *,
+.messages > *,
+#messages > * {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  max-width: 100% !important;
+  margin-top: 8px !important;
+  margin-bottom: 10px !important;
+  clear: both;
+}
+
+/* Keep Arabic & English directions clean and bdi intact */
 [dir="rtl"],
 .msg-assistant,
 .assistant-message,
@@ -2583,7 +2608,10 @@ bdi[dir="ltr"] {
   display: none !important;
 }
 
-/* Composer bar: Send far-left (arrow pointing left), input middle, tools intact */
+/* Bottom composer bar separated cleanly with bottom padding on container */
+#chatContainer {
+  padding-bottom: 112px !important;
+}
 .ax-composer-bar {
   position: fixed;
   left: 0;
@@ -2626,22 +2654,22 @@ bdi[dir="ltr"] {
   flex: 0 0 auto;
 }
 </style>
-<script id="axResponsiveCleanScriptV11">(function() {
+<script id="axNoOverlapScriptV12">(function() {
   var EXACT_WELCOME_AR = "مرحبًا بك! 👋 أنا أثير XAI، مساعدك الذكي. يسعدني مساعدتك في الإجابة عن أسئلتك وتطوير أفكارك واستكشاف عالم التكنولوجيا والذكاء الاصطناعي. كيف يمكنني مساعدتك اليوم؟";
   var EXACT_WELCOME_EN = "Welcome! 👋 I am Atheer XAI, your smart assistant. I am happy to help answer your questions, develop your ideas, and explore technology and artificial intelligence. How can I help you today?";
-  var timer = null;
+  var t = null;
 
-  function wrapBrandWithBdi(container) {
-    if (!container) return;
-    var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
-    var nodes = [];
-    var n;
-    while ((n = walker.nextNode())) {
-      if (!n.parentElement) continue;
-      if (n.parentElement.closest('bdi[dir="ltr"], script, style, textarea, input')) continue;
-      if (/ATHEER XAI/i.test(n.nodeValue || "")) nodes.push(n);
+  function wrapBdi(root) {
+    if (!root) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var list = [];
+    var cur;
+    while ((cur = w.nextNode())) {
+      if (!cur.parentElement) continue;
+      if (cur.parentElement.closest('bdi[dir="ltr"], script, style, textarea, input')) continue;
+      if (/ATHEER XAI/i.test(cur.nodeValue || "")) list.push(cur);
     }
-    nodes.forEach(function(tn) {
+    list.forEach(function(tn) {
       var parts = (tn.nodeValue || "").split(/(ATHEER XAI)/gi);
       if (parts.length <= 1) return;
       var frag = document.createDocumentFragment();
@@ -2660,11 +2688,11 @@ bdi[dir="ltr"] {
     });
   }
 
-  function applyOnce() {
+  function runLayoutFix() {
     var isEn = (document.documentElement.lang || "").toLowerCase().startsWith("en");
 
-    var msgSelectors = ".message, .msg, .chat-message, .user-message, .assistant-message, .bot-message, .msg-user, .msg-assistant";
-    Array.prototype.slice.call(document.querySelectorAll(msgSelectors)).forEach(function(el) {
+    var msgSel = ".message, .msg, .chat-message, .user-message, .assistant-message, .bot-message, .msg-user, .msg-assistant";
+    Array.prototype.slice.call(document.querySelectorAll(msgSel)).forEach(function(el) {
       var txt = (el.textContent || "").trim();
       if (!txt) return;
       if (/[\u0600-\u06FF]/.test(txt)) {
@@ -2672,7 +2700,7 @@ bdi[dir="ltr"] {
         el.style.direction = "rtl";
         el.style.textAlign = "right";
         el.style.unicodeBidi = "plaintext";
-        wrapBrandWithBdi(el);
+        wrapBdi(el);
       } else {
         el.setAttribute("dir", "ltr");
         el.style.direction = "ltr";
@@ -2683,13 +2711,13 @@ bdi[dir="ltr"] {
 
     var chat = document.getElementById("chatContainer");
     if (chat) {
-      var existing = Array.prototype.slice.call(chat.querySelectorAll("#axSingleWelcomeMessage"));
-      for (var i = 1; i < existing.length; i++) existing[i].remove();
-      var hasUserMsg = chat.querySelector('[data-role="user"], .user-message, .msg-user');
-      if (hasUserMsg) {
-        existing.forEach(function(e) { e.remove(); });
+      var cards = Array.prototype.slice.call(chat.querySelectorAll("#axSingleWelcomeMessage"));
+      for (var i = 1; i < cards.length; i++) cards[i].remove();
+      var hasUser = chat.querySelector('[data-role="user"], .user-message, .msg-user');
+      if (hasUser) {
+        cards.forEach(function(c) { c.remove(); });
       } else {
-        var box = existing[0];
+        var box = cards[0];
         if (!box) {
           box = document.createElement("div");
           box.id = "axSingleWelcomeMessage";
@@ -2707,7 +2735,7 @@ bdi[dir="ltr"] {
           box.style.textAlign = "right";
           box.style.unicodeBidi = "plaintext";
           box.textContent = EXACT_WELCOME_AR;
-          wrapBrandWithBdi(box);
+          wrapBdi(box);
         }
       }
     }
@@ -2716,20 +2744,8 @@ bdi[dir="ltr"] {
     if (inp) {
       inp.disabled = false;
       inp.readOnly = false;
-      if (isEn) {
-        inp.setAttribute("dir", "ltr");
-        inp.style.direction = "ltr";
-        inp.style.textAlign = "left";
-        inp.placeholder = "Type your message...";
-      } else {
-        inp.setAttribute("dir", "rtl");
-        inp.style.direction = "rtl";
-        inp.style.textAlign = "right";
-        inp.placeholder = "اكتب رسالتك هنا...";
-      }
-
       var bar = inp.closest("form") || inp.parentElement;
-      if (bar && !bar.getAttribute("data-ax-bar-v11")) {
+      if (bar && !bar.getAttribute("data-ax-bar-v12")) {
         bar.classList.add("ax-composer-bar");
         var btns = Array.prototype.slice.call(bar.querySelectorAll("button"));
         if (btns.length > 0) {
@@ -2741,26 +2757,26 @@ bdi[dir="ltr"] {
           tools.className = "ax-extra-tools";
           btns.forEach(function(b) { if (b !== sendBtn) tools.appendChild(b); });
           if (tools.children.length > 0) bar.appendChild(tools);
-          bar.setAttribute("data-ax-bar-v11", "1");
+          bar.setAttribute("data-ax-bar-v12", "1");
         }
       }
     }
   }
 
-  function scheduleApply() {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(applyOnce, 120);
+  function debouncedRun() {
+    if (t) clearTimeout(t);
+    t = setTimeout(runLayoutFix, 140);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyOnce);
+    document.addEventListener("DOMContentLoaded", runLayoutFix);
   } else {
-    applyOnce();
+    runLayoutFix();
   }
 
   var target = document.getElementById("chatContainer");
   if (target && window.MutationObserver) {
-    new MutationObserver(scheduleApply).observe(target, { childList: true });
+    new MutationObserver(debouncedRun).observe(target, { childList: true });
   }
 })();</script>
 </body>
