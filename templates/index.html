@@ -2756,5 +2756,52 @@ bdi[dir="ltr"] {
     new MutationObserver(schedule).observe(target, { childList: true });
   }
 })();</script>
+<script id="axStripStarsScriptV1">(function() {
+  var timer = null;
+
+  function cleanStarsInNode(el) {
+    if (!el) return;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    var textNodes = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.parentElement) continue;
+      if (n.parentElement.closest("script, style, textarea, input, pre, code")) continue;
+      if (/[*]|---/.test(n.nodeValue || "")) {
+        textNodes.push(n);
+      }
+    }
+    textNodes.forEach(function(tn) {
+      var s = tn.nodeValue || "";
+      s = s.replace(/\*\*([\s\S]+?)\*\*/g, "$1");
+      s = s.replace(/\*+/g, "");
+      s = s.replace(/^\s*-{3,}\s*$/gm, "");
+      tn.nodeValue = s;
+    });
+  }
+
+  function runCleanStars() {
+    var selectors = ".message, .msg, .chat-message, .assistant-message, .bot-message, .msg-assistant, #chatContainer";
+    Array.prototype.slice.call(document.querySelectorAll(selectors)).forEach(function(box) {
+      cleanStarsInNode(box);
+    });
+  }
+
+  function scheduleClean() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(runCleanStars, 100);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runCleanStars);
+  } else {
+    runCleanStars();
+  }
+
+  var target = document.getElementById("chatContainer") || document.body;
+  if (target && window.MutationObserver) {
+    new MutationObserver(scheduleClean).observe(target, { childList: true, subtree: true });
+  }
+})();</script>
 </body>
 </html>

@@ -661,7 +661,7 @@ def _atheer_sanitize_reply(user_msg: str, reply_val):
     if _atheer_is_greeting(user_msg or ""):
         return _ATHEER_EXACT_GREETING_AR
     if isinstance(reply_val, str):
-        return reply_val.replace("**", "").replace("*", "")
+        return _atheer_strip_stars(reply_val)
     return reply_val
 
 def _atheer_extract_user_message_from_request() -> str:
@@ -721,4 +721,13 @@ try:
     Flask.__init__ = _atheer_flask_init
 except Exception:
     pass
+
+# ATHEER_STRIP_STARS_V1
+def _atheer_strip_stars(val: str) -> str:
+    if not isinstance(val, str):
+        return val
+    # Convert **bold** into clean text and remove stray * or ** markers
+    val = re.sub(r"\*\*(.+?)\*\*", r"\1", val, flags=re.DOTALL)
+    val = val.replace("**", "").replace("*", "")
+    return val
 
