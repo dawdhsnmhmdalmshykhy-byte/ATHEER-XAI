@@ -2341,11 +2341,13 @@ function v2StepUndo() {
 
 
 
-<style id="axLangSwitchStableV6">
+
+
+<style id="axCleanLangAndNoOverlapV7">
 html, body {
   width: 100%;
   max-width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
   margin: 0;
   box-sizing: border-box;
 }
@@ -2353,34 +2355,35 @@ html, body {
   box-sizing: inherit;
 }
 
-/* Header stays inside viewport on both AR and EN without clipping controls */
-header, nav, [class*="header" i], [class*="topbar" i] {
-  width: 100%;
-  max-width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 8px;
-  overflow: visible;
+/* Keep language buttons and header controls visible and never hidden */
+[data-ax-hide-dup="1"] {
+  display: none !important;
 }
-header button, header a, header span,
-nav button, nav a, nav span,
-[class*="header" i] button, [class*="header" i] a, [class*="header" i] span {
-  max-width: 100%;
-  min-width: 0;
+button[id*="lang" i],
+button[class*="lang" i],
+a[id*="lang" i],
+a[class*="lang" i],
+#langToggle,
+#languageToggle,
+#langBtn {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
 }
 
-/* Keep chat and welcome cards full-width without edge clipping after language toggle */
+/* Prevent overlapping panels/cards */
 #chatContainer {
+  position: relative;
   width: 100%;
   max-width: 100%;
   overflow-y: auto;
-  overflow-x: clip;
-  padding: 10px 12px 108px 12px;
+  overflow-x: hidden;
+  padding: 12px 12px 108px 12px;
+  z-index: 1;
 }
 #axSingleWelcomeMessage {
+  position: relative;
   width: 100%;
   max-width: 100%;
   background: linear-gradient(145deg, rgba(10, 15, 29, 0.96), rgba(16, 33, 66, 0.92));
@@ -2398,7 +2401,7 @@ nav button, nav a, nav span,
   display: none !important;
 }
 
-/* Composer bar: Send far-left (arrow pointing left), input middle, mic + camera/image tools preserved */
+/* Composer bar: Send far-left (arrow pointing left), input middle, tools intact */
 .ax-composer-bar {
   position: fixed;
   left: 0;
@@ -2444,8 +2447,19 @@ nav button, nav a, nav span,
   flex: 0 0 auto;
 }
 </style>
-<script id="axLangSwitchStableScriptV6">(function() {
-  function syncAfterLangSwitch() {
+<script id="axCleanLangAndNoOverlapScriptV7">(function() {
+  function syncCleanUI() {
+    // Ensure language controls are never marked hidden
+    Array.prototype.slice.call(document.querySelectorAll('button, a')).forEach(function(el) {
+      var txt = ((el.textContent || '') + ' ' + (el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      if (/english|عربي|arabic|lang|لغة/.test(txt)) {
+        el.removeAttribute('data-ax-hide-dup');
+        el.style.display = 'inline-flex';
+        el.style.visibility = 'visible';
+        el.style.opacity = '1';
+      }
+    });
+
     var isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en') ||
                  (document.body && document.body.className && /en|english/i.test(document.body.className));
 
@@ -2490,7 +2504,7 @@ nav button, nav a, nav span,
       inp.dir = isEn ? 'ltr' : 'rtl';
       inp.style.textAlign = isEn ? 'left' : 'right';
       var bar = inp.closest('form') || inp.parentElement;
-      if (bar && !bar.getAttribute('data-ax-bar-v6')) {
+      if (bar && !bar.getAttribute('data-ax-bar-v7')) {
         bar.classList.add('ax-composer-bar');
         var btns = Array.prototype.slice.call(bar.querySelectorAll('button'));
         if (btns.length > 0) {
@@ -2502,7 +2516,7 @@ nav button, nav a, nav span,
           tools.className = 'ax-extra-tools';
           btns.forEach(function(b) { if (b !== sendBtn) tools.appendChild(b); });
           if (tools.children.length > 0) bar.appendChild(tools);
-          bar.setAttribute('data-ax-bar-v6', '1');
+          bar.setAttribute('data-ax-bar-v7', '1');
         }
       }
     }
@@ -2511,17 +2525,17 @@ nav button, nav a, nav span,
   document.addEventListener('click', function(ev) {
     var tgt = ev.target && ev.target.closest('button, a');
     if (tgt && /english|عربي|arabic|lang|لغة/i.test((tgt.textContent || '') + ' ' + (tgt.id || ''))) {
-      setTimeout(syncAfterLangSwitch, 60);
-      setTimeout(syncAfterLangSwitch, 220);
+      setTimeout(syncCleanUI, 60);
+      setTimeout(syncCleanUI, 220);
     }
   });
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncAfterLangSwitch);
+    document.addEventListener('DOMContentLoaded', syncCleanUI);
   } else {
-    syncAfterLangSwitch();
+    syncCleanUI();
   }
-  setTimeout(syncAfterLangSwitch, 150);
+  setTimeout(syncCleanUI, 150);
 })();</script>
 </body>
 </html>
