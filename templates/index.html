@@ -2539,17 +2539,21 @@ a[class*="lang" i],
 })();</script>
 
 
-<style id="axRootBidiFixV10">
+
+
+<style id="axResponsiveCleanV11">
 html, body {
   max-width: 100%;
   overflow-x: hidden;
   box-sizing: border-box;
+  touch-action: manipulation;
 }
 *, *::before, *::after {
   box-sizing: inherit;
+  pointer-events: auto;
 }
 
-/* Arabic messages & containers: natural RTL flow without manual reversal */
+/* Keep Arabic and English directions clean without blocking clicks */
 [dir="rtl"],
 .msg-assistant,
 .assistant-message,
@@ -2562,7 +2566,6 @@ html, body {
   unicode-bidi: plaintext;
 }
 
-/* English text / embedded English brand names inside RTL */
 [dir="ltr"],
 bdi[dir="ltr"],
 .msg-user[dir="ltr"],
@@ -2576,12 +2579,11 @@ bdi[dir="ltr"] {
   unicode-bidi: isolate;
 }
 
-/* Prevent duplicate welcome cards */
 #axSingleWelcomeMessage ~ #axSingleWelcomeMessage {
   display: none !important;
 }
 
-/* Keep composer send far-left with left-facing arrow and preserve all tools */
+/* Composer bar: Send far-left (arrow pointing left), input middle, tools intact */
 .ax-composer-bar {
   position: fixed;
   left: 0;
@@ -2624,23 +2626,22 @@ bdi[dir="ltr"] {
   flex: 0 0 auto;
 }
 </style>
-<script id="axRootBidiFixScriptV10">(function() {
-  var EXACT_WELCOME_AR = 'مرحبًا بك! 👋 أنا أثير XAI، مساعدك الذكي. يسعدني مساعدتك في الإجابة عن أسئلتك وتطوير أفكارك واستكشاف عالم التكنولوجيا والذكاء الاصطناعي. كيف يمكنني مساعدتك اليوم؟';
+<script id="axResponsiveCleanScriptV11">(function() {
+  var EXACT_WELCOME_AR = "مرحبًا بك! 👋 أنا أثير XAI، مساعدك الذكي. يسعدني مساعدتك في الإجابة عن أسئلتك وتطوير أفكارك واستكشاف عالم التكنولوجيا والذكاء الاصطناعي. كيف يمكنني مساعدتك اليوم؟";
   var EXACT_WELCOME_EN = "Welcome! 👋 I am Atheer XAI, your smart assistant. I am happy to help answer your questions, develop your ideas, and explore technology and artificial intelligence. How can I help you today?";
+  var timer = null;
 
   function wrapBrandWithBdi(container) {
     if (!container) return;
     var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null, false);
-    var textNodes = [];
-    var node;
-    while ((node = walker.nextNode())) {
-      if (!node.parentElement) continue;
-      if (node.parentElement.closest('bdi[dir="ltr"], script, style, textarea, input')) continue;
-      if (/ATHEER XAI/i.test(node.nodeValue || "")) {
-        textNodes.push(node);
-      }
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      if (!n.parentElement) continue;
+      if (n.parentElement.closest('bdi[dir="ltr"], script, style, textarea, input')) continue;
+      if (/ATHEER XAI/i.test(n.nodeValue || "")) nodes.push(n);
     }
-    textNodes.forEach(function(tn) {
+    nodes.forEach(function(tn) {
       var parts = (tn.nodeValue || "").split(/(ATHEER XAI)/gi);
       if (parts.length <= 1) return;
       var frag = document.createDocumentFragment();
@@ -2659,20 +2660,14 @@ bdi[dir="ltr"] {
     });
   }
 
-  function isArabicText(str) {
-    return /[\u0600-\u06FF]/.test(str || "");
-  }
+  function applyOnce() {
+    var isEn = (document.documentElement.lang || "").toLowerCase().startsWith("en");
 
-  function applyBidiAndWelcome() {
-    var langAttr = (document.documentElement.lang || "").toLowerCase();
-    var isEn = langAttr.startsWith("en");
-
-    // Set message direction by language content without reversing characters
     var msgSelectors = ".message, .msg, .chat-message, .user-message, .assistant-message, .bot-message, .msg-user, .msg-assistant";
     Array.prototype.slice.call(document.querySelectorAll(msgSelectors)).forEach(function(el) {
       var txt = (el.textContent || "").trim();
       if (!txt) return;
-      if (isArabicText(txt)) {
+      if (/[\u0600-\u06FF]/.test(txt)) {
         el.setAttribute("dir", "rtl");
         el.style.direction = "rtl";
         el.style.textAlign = "right";
@@ -2686,7 +2681,6 @@ bdi[dir="ltr"] {
       }
     });
 
-    // Single exact welcome message (no extra welcome card, no name before greeting)
     var chat = document.getElementById("chatContainer");
     if (chat) {
       var existing = Array.prototype.slice.call(chat.querySelectorAll("#axSingleWelcomeMessage"));
@@ -2718,9 +2712,10 @@ bdi[dir="ltr"] {
       }
     }
 
-    // Composer input direction & placeholder
     var inp = document.getElementById("userInput");
     if (inp) {
+      inp.disabled = false;
+      inp.readOnly = false;
       if (isEn) {
         inp.setAttribute("dir", "ltr");
         inp.style.direction = "ltr";
@@ -2734,7 +2729,7 @@ bdi[dir="ltr"] {
       }
 
       var bar = inp.closest("form") || inp.parentElement;
-      if (bar && !bar.getAttribute("data-ax-bar-v10")) {
+      if (bar && !bar.getAttribute("data-ax-bar-v11")) {
         bar.classList.add("ax-composer-bar");
         var btns = Array.prototype.slice.call(bar.querySelectorAll("button"));
         if (btns.length > 0) {
@@ -2746,25 +2741,26 @@ bdi[dir="ltr"] {
           tools.className = "ax-extra-tools";
           btns.forEach(function(b) { if (b !== sendBtn) tools.appendChild(b); });
           if (tools.children.length > 0) bar.appendChild(tools);
-          bar.setAttribute("data-ax-bar-v10", "1");
+          bar.setAttribute("data-ax-bar-v11", "1");
         }
       }
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyBidiAndWelcome);
-  } else {
-    applyBidiAndWelcome();
+  function scheduleApply() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(applyOnce, 120);
   }
-  setTimeout(applyBidiAndWelcome, 150);
 
-  var obsTarget = document.getElementById("chatContainer") || document.body;
-  if (obsTarget && window.MutationObserver) {
-    var mo = new MutationObserver(function() {
-      applyBidiAndWelcome();
-    });
-    mo.observe(obsTarget, { childList: true, subtree: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyOnce);
+  } else {
+    applyOnce();
+  }
+
+  var target = document.getElementById("chatContainer");
+  if (target && window.MutationObserver) {
+    new MutationObserver(scheduleApply).observe(target, { childList: true });
   }
 })();</script>
 </body>
